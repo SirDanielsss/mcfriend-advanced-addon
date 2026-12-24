@@ -18,6 +18,7 @@ public final class Snapshot implements BlockGetter {
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final BlockState UNKNOWN = Blocks.BARRIER.defaultBlockState();
     private final Map<Long, LevelChunk> chunks;
+    private final Map<Long, BlockState> sable;
     private final int minY;
     private final int height;
     private final boolean ultraWarm;
@@ -25,8 +26,9 @@ public final class Snapshot implements BlockGetter {
     private LevelChunk recent;
     private long recentKey = Long.MIN_VALUE;
 
-    private Snapshot(Map<Long, LevelChunk> chunks, int minY, int height, boolean ultraWarm) {
+    private Snapshot(Map<Long, LevelChunk> chunks, Map<Long, BlockState> sable, int minY, int height, boolean ultraWarm) {
         this.chunks = chunks;
+        this.sable = sable;
         this.minY = minY;
         this.height = height;
         this.ultraWarm = ultraWarm;
@@ -53,6 +55,10 @@ public final class Snapshot implements BlockGetter {
     }
 
     public static Snapshot around(Level level, BlockPos centre, int radius) {
+        return around(level, centre, radius, Map.of());
+    }
+
+    public static Snapshot around(Level level, BlockPos centre, int radius, Map<Long, BlockState> sable) {
         int fromX = centre.getX() - radius >> 4;
         int toX = centre.getX() + radius >> 4;
         int fromZ = centre.getZ() - radius >> 4;
@@ -68,7 +74,7 @@ public final class Snapshot implements BlockGetter {
             }
         }
 
-        return new Snapshot(taken, level.getMinBuildHeight(), level.getHeight(), level.dimensionType().ultraWarm());
+        return new Snapshot(taken, sable, level.getMinBuildHeight(), level.getHeight(), level.dimensionType().ultraWarm());
     }
 
     public int unknown() {
@@ -84,6 +90,10 @@ public final class Snapshot implements BlockGetter {
     }
 
     public BlockState getBlockState(BlockPos pos) {
+        if (!this.sable.isEmpty()) {
+            BlockState over = this.sable.get(pos.asLong());
+            if (over != null) return over;
+        }
         int y = pos.getY();
         if (y >= this.minY && y < this.minY + this.height) {
             LevelChunk chunk = this.chunkAt(pos.getX() >> 4, pos.getZ() >> 4);

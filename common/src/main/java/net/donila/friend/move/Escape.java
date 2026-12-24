@@ -66,9 +66,9 @@ public final class Escape {
 
         for (BlockPos cell : List.of(start, start.above())) {
             boolean burns = Terrain.burning(level, cell)
-                || level.getBlockState(cell).is(Blocks.FIRE)
-                || level.getBlockState(cell).is(Blocks.SOUL_FIRE)
-                || Terrain.litCampfire(level.getBlockState(cell));
+                || Terrain.state(level, cell).is(Blocks.FIRE)
+                || Terrain.state(level, cell).is(Blocks.SOUL_FIRE)
+                || Terrain.litCampfire(Terrain.state(level, cell));
             if (burns) {
                 hot = true;
             }
@@ -79,9 +79,9 @@ public final class Escape {
 
         if (hot) {
             for (BlockPos cell : BlockPos.betweenClosed(start.offset(-3, -1, -3), start.offset(3, 2, 3))) {
-                FluidState fluid = level.getFluidState(cell);
+                FluidState fluid = Terrain.fluid(level, cell);
                 boolean flowing = fluid.is(FluidTags.LAVA) && !fluid.isSource();
-                if (flowing || level.getBlockState(cell).is(Blocks.FIRE) || level.getBlockState(cell).is(Blocks.SOUL_FIRE)) {
+                if (flowing || Terrain.state(level, cell).is(Blocks.FIRE) || Terrain.state(level, cell).is(Blocks.SOUL_FIRE)) {
                     carved.add(cell.immutable());
                 }
             }

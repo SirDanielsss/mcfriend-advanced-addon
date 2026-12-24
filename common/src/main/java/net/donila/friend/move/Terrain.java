@@ -2,6 +2,7 @@ package net.donila.friend.move;
 
 import net.donila.friend.module.SecurityCraftProtection;
 import net.donila.friend.module.CreateTerrain;
+import net.donila.friend.module.SableTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -41,8 +42,17 @@ public final class Terrain {
     private Terrain() {
     }
 
+    /** Block state including Sable / Create Aeronautics ship blocks at their current world position. */
+    public static BlockState state(BlockGetter level, BlockPos pos) {
+        return SableTerrain.state(level, pos);
+    }
+
+    public static FluidState fluid(BlockGetter level, BlockPos pos) {
+        return SableTerrain.fluid(level, pos);
+    }
+
     public static boolean passable(BlockGetter level, BlockPos pos) {
-        return passable(level, pos, level.getBlockState(pos));
+        return passable(level, pos, state(level, pos));
     }
 
     public static boolean passable(BlockGetter level, BlockPos pos, BlockState state) {
@@ -68,7 +78,7 @@ public final class Terrain {
     }
 
     public static boolean fits(BlockGetter level, BlockPos feet, double height) {
-        return fits(level, feet, height, level.getBlockState(feet));
+        return fits(level, feet, height, state(level, feet));
     }
 
     public static boolean fits(BlockGetter level, BlockPos feet, double height, BlockState state) {
@@ -80,7 +90,7 @@ public final class Terrain {
     }
 
     public static boolean enters(BlockGetter level, BlockPos feet, double head) {
-        return enters(level, feet, head, level.getBlockState(feet));
+        return enters(level, feet, head, state(level, feet));
     }
 
     public static boolean enters(BlockGetter level, BlockPos feet, double head, BlockState feetState) {
@@ -91,7 +101,7 @@ public final class Terrain {
         int headEnd = (int) Math.ceil(head);
         for (int y = feet.getY() + 1; y < headEnd; y++) {
             BlockPos cell = new BlockPos(feet.getX(), y, feet.getZ());
-            BlockState state = level.getBlockState(cell);
+            BlockState state = state(level, cell);
             if (hurts(state) || burning(level, cell) || CreateTerrain.dangerous(level, cell, state)) {
                 return false;
             }
@@ -109,7 +119,7 @@ public final class Terrain {
     }
 
     public static double footHeight(BlockGetter level, BlockPos feet) {
-        return footHeight(level, feet, level.getBlockState(feet));
+        return footHeight(level, feet, state(level, feet));
     }
 
     public static double footHeight(BlockGetter level, BlockPos feet, BlockState state) {
@@ -123,7 +133,7 @@ public final class Terrain {
     }
 
     public static boolean supported(BlockGetter level, BlockPos feet) {
-        return supported(level, feet, level.getBlockState(feet));
+        return supported(level, feet, state(level, feet));
     }
 
     public static boolean unknown(BlockState state) {
@@ -138,12 +148,12 @@ public final class Terrain {
 
     private static boolean drowned(BlockGetter level, BlockPos feet, BlockState state) {
         BlockPos above = feet.above();
-        FluidState water = level.getFluidState(above);
+        FluidState water = fluid(level, above);
         return !water.is(FluidTags.WATER) ? false : 1.0 + water.getHeight(level, above) - top(level, feet, state) > 0.4;
     }
 
     private static boolean holds(BlockGetter level, BlockPos pos) {
-        return holds(level, pos, level.getBlockState(pos));
+        return holds(level, pos, state(level, pos));
     }
 
     private static boolean holds(BlockGetter level, BlockPos pos, BlockState state) {
@@ -169,7 +179,7 @@ public final class Terrain {
     }
 
     public static boolean intrudes(BlockGetter level, BlockPos cell, double low, double high) {
-        BlockState state = level.getBlockState(cell);
+        BlockState state = state(level, cell);
         if (SecurityCraftProtection.trap(state.getBlock())) return true;
         if (CreateTerrain.dangerous(level, cell, state)) return true;
         if (state.isAir()) {
@@ -195,7 +205,7 @@ public final class Terrain {
     }
 
     public static boolean standable(BlockGetter level, BlockPos feet, double height) {
-        return standable(level, feet, height, level.getBlockState(feet));
+        return standable(level, feet, height, state(level, feet));
     }
 
     public static boolean standable(BlockGetter level, BlockPos feet, double height, BlockState state) {
@@ -216,10 +226,10 @@ public final class Terrain {
     public static boolean underTrickle(BlockGetter level, BlockPos feet, BlockState state) {
         FluidState there = state.getFluidState();
         if (there.is(FluidTags.WATER) && !there.isSource()) {
-            FluidState above = level.getFluidState(feet.above());
+            FluidState above = fluid(level, feet.above());
             if (above.is(FluidTags.WATER) && !above.isSource()) {
                 BlockPos lower = feet.below();
-                BlockState floor2 = level.getBlockState(lower);
+                BlockState floor2 = state(level, lower);
                 return !wet(floor2) && holds(level, lower, floor2) && top(level, lower, floor2) >= 0.99;
             } else {
                 return false;
@@ -230,7 +240,7 @@ public final class Terrain {
     }
 
     public static boolean wet(BlockGetter level, BlockPos pos) {
-        return level.getFluidState(pos).is(FluidTags.WATER);
+        return fluid(level, pos).is(FluidTags.WATER);
     }
 
     public static boolean wet(BlockState state) {
@@ -243,7 +253,7 @@ public final class Terrain {
     }
 
     public static Vec3 sweep(BlockGetter level, BlockPos pos) {
-        FluidState fluid = level.getFluidState(pos);
+        FluidState fluid = fluid(level, pos);
         if (fluid.is(FluidTags.WATER) && !fluid.isSource()) {
             Vec3 flow = fluid.getFlow(level, pos);
             return new Vec3(flow.x, 0.0, flow.z);
@@ -253,7 +263,7 @@ public final class Terrain {
     }
 
     public static boolean burning(BlockGetter level, BlockPos pos) {
-        return level.getFluidState(pos).is(FluidTags.LAVA);
+        return fluid(level, pos).is(FluidTags.LAVA);
     }
 
     public static boolean surface(BlockGetter level, BlockPos pos) {
@@ -261,7 +271,7 @@ public final class Terrain {
     }
 
     public static boolean pocket(BlockGetter level, BlockPos feet) {
-        if (!(level.getBlockState(feet).getBlock() instanceof DoorBlock)) {
+        if (!(state(level, feet).getBlock() instanceof DoorBlock)) {
             return false;
         }
 
@@ -302,7 +312,7 @@ public final class Terrain {
 
         BlockPos up = pos.above();
 
-        for (int i = 0; i < 32 && level.getBlockState(up).getBlock() instanceof FallingBlock; i++) {
+        for (int i = 0; i < 32 && state(level, up).getBlock() instanceof FallingBlock; i++) {
             if (sides(level, up)) {
                 return true;
             }
@@ -310,7 +320,7 @@ public final class Terrain {
             up = up.above();
         }
 
-        if (!(level.getBlockState(up).getBlock() instanceof DoorBlock)) {
+        if (!(state(level, up).getBlock() instanceof DoorBlock)) {
             return leaks(level, up, true);
         }
 
@@ -323,25 +333,25 @@ public final class Terrain {
     }
 
     private static boolean leaks(BlockGetter level, BlockPos pos, boolean above) {
-        BlockState state = level.getBlockState(pos);
-        if (!above && state.getBlock() instanceof FallingBlock && FallingBlock.isFree(level.getBlockState(pos.below()))) {
+        BlockState state = state(level, pos);
+        if (!above && state.getBlock() instanceof FallingBlock && FallingBlock.isFree(state(level, pos.below()))) {
             return true;
         } else {
             FluidState fluid = state.getFluidState();
             if (fluid.isEmpty()) {
                 return false;
             } else {
-                return !above && !fluid.isSource() ? level.getFluidState(pos.below()).isEmpty() : true;
+                return !above && !fluid.isSource() ? fluid(level, pos.below()).isEmpty() : true;
             }
         }
     }
 
     public static boolean climbable(BlockGetter level, BlockPos pos) {
-        return climbable(level.getBlockState(pos));
+        return climbable(state(level, pos));
     }
 
     public static boolean slippery(BlockGetter level, BlockPos feet) {
-        return level.getBlockState(feet.below()).getBlock().getFriction() > 0.61;
+        return state(level, feet.below()).getBlock().getFriction() > 0.61;
     }
 
     public static boolean climbable(BlockState state) {
@@ -369,7 +379,7 @@ public final class Terrain {
 
         for (int depth = 0; depth <= 3; depth++) {
             BlockPos feet = foot.below(depth);
-            BlockState state = level.getBlockState(feet);
+            BlockState state = state(level, feet);
             if (wet(state) || supported(level, feet, state)) {
                 return false;
             }
@@ -383,7 +393,7 @@ public final class Terrain {
     }
 
     public static double edgeHeight(BlockGetter level, BlockPos pos, Direction from) {
-        BlockState state = level.getBlockState(pos);
+        BlockState state = state(level, pos);
         if (state.isAir()) {
             return 0.0;
         }
@@ -407,7 +417,7 @@ public final class Terrain {
     }
 
     public static double supportReach(BlockGetter level, BlockPos pos, double ux, double uz, double top) {
-        BlockState state = level.getBlockState(pos);
+        BlockState state = state(level, pos);
         if (state.isAir()) {
             return 0.0;
         }
@@ -437,7 +447,7 @@ public final class Terrain {
     }
 
     public static double supportReach(BlockGetter level, BlockPos pos, double ux, double uz) {
-        BlockState state = level.getBlockState(pos);
+        BlockState state = state(level, pos);
         if (state.isAir()) {
             return 0.0;
         }
@@ -459,7 +469,7 @@ public final class Terrain {
     }
 
     static double top(BlockGetter level, BlockPos pos) {
-        return top(level, pos, level.getBlockState(pos));
+        return top(level, pos, state(level, pos));
     }
 
     private static double top(BlockGetter level, BlockPos pos, BlockState state) {
@@ -500,7 +510,7 @@ public final class Terrain {
     }
 
     public static boolean door(BlockGetter level, BlockPos pos) {
-        return level.getBlockState(pos).getBlock() instanceof DoorBlock;
+        return state(level, pos).getBlock() instanceof DoorBlock;
     }
 
     public static boolean openableGate(BlockState state) {
@@ -509,7 +519,7 @@ public final class Terrain {
     }
 
     public static boolean shutGate(BlockGetter level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
+        BlockState state = state(level, pos);
         return openableGate(state) && !(Boolean)state.getValue(FenceGateBlock.OPEN);
     }
 
@@ -527,7 +537,7 @@ public final class Terrain {
                     if (dx != 0 || dz != 0) {
                         BlockPos cell = door.offset(dx, dy, dz);
                         if (onSide(cell, from)) {
-                            int rank = rank(level.getBlockState(cell));
+                            int rank = rank(state(level, cell));
                             if ((rank != 0 || cell.equals(from)) && rank < best) {
                                 best = rank;
                                 found = cell;
@@ -555,7 +565,7 @@ public final class Terrain {
         for (int dy = 1; dy <= 3; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
-                    if (level.getBlockState(plate.offset(dx, -dy, dz)).is(Blocks.TNT)) {
+                    if (state(level, plate.offset(dx, -dy, dz)).is(Blocks.TNT)) {
                         return true;
                     }
                 }
@@ -582,7 +592,7 @@ public final class Terrain {
         for (int dy = 0; dy <= 1; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
-                    if ((dx != 0 || dz != 0) && mechanism(level.getBlockState(door.offset(dx, dy, dz)))) {
+                    if ((dx != 0 || dz != 0) && mechanism(state(level, door.offset(dx, dy, dz)))) {
                         return true;
                     }
                 }
@@ -597,7 +607,7 @@ public final class Terrain {
     }
 
     public static BlockPos doorTwin(BlockGetter level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
+        BlockState state = state(level, pos);
         if (!(state.getBlock() instanceof DoorBlock)) {
             return null;
         } else {
@@ -610,7 +620,7 @@ public final class Terrain {
     }
 
     public static boolean doorBars(BlockGetter level, BlockPos cell, Direction side, boolean entering, double width) {
-        BlockState state = level.getBlockState(cell);
+        BlockState state = state(level, cell);
         if (!(state.getBlock() instanceof DoorBlock)) {
             return false;
         } else {
@@ -635,7 +645,7 @@ public final class Terrain {
     }
 
     public static boolean narrow(BlockGetter level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
+        BlockState state = state(level, pos);
         if (state.isAir()) {
             return false;
         }
@@ -651,7 +661,7 @@ public final class Terrain {
     }
 
     public static boolean uneven(BlockGetter level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
+        BlockState state = state(level, pos);
         if (state.isAir()) {
             return false;
         }
@@ -690,7 +700,7 @@ public final class Terrain {
     }
 
     public static boolean wounded(BlockGetter level, BlockPos cell) {
-        BlockState state = level.getBlockState(cell);
+        BlockState state = state(level, cell);
         if (SecurityCraftProtection.trap(state.getBlock())) return true;
         return CreateTerrain.dangerous(level, cell, state) || !state.isAir() && (hurts(state) || burning(level, cell));
     }
@@ -699,7 +709,7 @@ public final class Terrain {
         if (burning(level, cell)) {
             return true;
         } else {
-            BlockState state = level.getBlockState(cell);
+            BlockState state = state(level, cell);
             return CreateTerrain.dangerous(level, cell, state) || state.is(Blocks.FIRE)
                 || state.is(Blocks.SOUL_FIRE)
                 || state.is(Blocks.CACTUS)
@@ -715,7 +725,7 @@ public final class Terrain {
         if (burning(level, under)) {
             return true;
         } else {
-            BlockState state = level.getBlockState(under);
+            BlockState state = state(level, under);
             return CreateTerrain.dangerous(level, under, state) || state.is(Blocks.MAGMA_BLOCK)
                 || state.is(Blocks.CACTUS)
                 || state.is(Blocks.POINTED_DRIPSTONE)

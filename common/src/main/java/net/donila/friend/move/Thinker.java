@@ -4,6 +4,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import net.donila.friend.McFriend;
+import net.donila.friend.module.SableTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -89,7 +90,7 @@ public final class Thinker {
         Set<BlockPos> put,
         Set<BlockPos> dry
     ) {
-        Snapshot world = Snapshot.around(level, from, 160);
+        Snapshot world = Snapshot.around(level, from, SNAPSHOT_RADIUS, SableTerrain.around(level, from, SNAPSHOT_RADIUS));
         Router.Search search = Router.begin(world, from, goal, body);
         if (!gone.isEmpty() || !put.isEmpty() || !dry.isEmpty()) {
             search.pending(gone, put, dry);

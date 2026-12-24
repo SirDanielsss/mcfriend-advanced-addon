@@ -1,6 +1,7 @@
 package net.donila.friend.move;
 
 import java.util.Set;
+import net.donila.friend.module.SableTerrain;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.BlockGetter;
@@ -41,12 +42,12 @@ public final class Carved implements BlockGetter {
         } else if (this.gone.contains(pos)) {
             return this.soaked(pos) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
         } else {
-            return this.under.getBlockState(pos);
+            return SableTerrain.state(this.under, pos);
         }
     }
 
     private boolean soaked(BlockPos pos) {
-        return this.under.getFluidState(pos).is(FluidTags.WATER);
+        return SableTerrain.fluid(this.under, pos).is(FluidTags.WATER);
     }
 
     public FluidState getFluidState(BlockPos pos) {
@@ -57,7 +58,7 @@ public final class Carved implements BlockGetter {
         } else if (this.gone.contains(pos)) {
             return this.soaked(pos) ? Fluids.WATER.getSource(false) : Fluids.EMPTY.defaultFluidState();
         } else {
-            return this.under.getFluidState(pos);
+            return SableTerrain.fluid(this.under, pos);
         }
     }
 

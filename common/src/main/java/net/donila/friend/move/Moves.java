@@ -114,7 +114,7 @@ public final class Moves {
     }
 
     private static void underTrickleWithoutWork(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out, int was) {
-        if (WATER_REPAIRS && out.size() != was && Terrain.wet(level, at) && Terrain.wet(level, at.above()) && Terrain.underTrickle(level, at, level.getBlockState(at))) {
+        if (WATER_REPAIRS && out.size() != was && Terrain.wet(level, at) && Terrain.wet(level, at.above()) && Terrain.underTrickle(level, at, Terrain.state(level, at))) {
             List<BlockPos> breaks = new ArrayList<>();
 
             for (int i = out.size() - 1; i >= was; i--) {
@@ -138,7 +138,7 @@ public final class Moves {
         Moves.Digging digs = body.digging();
         if (digs.allowed() && digs.shaft() && wet(level, at)) {
             BlockPos below = at.below();
-            if (level.getBlockState(below).isFaceSturdy(level, below, Direction.UP)) {
+            if (Terrain.state(level, below).isFaceSturdy(level, below, Direction.UP)) {
                 Set<BlockPos> walls = Set.copyOf(shaftWalls(level, at));
                 BlockState dirt = Blocks.DIRT.defaultBlockState();
                 Set<BlockPos> drained = Set.of(at.immutable(), at.above().immutable());
@@ -172,7 +172,7 @@ public final class Moves {
         for (int down = 1; down <= 2; down++) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
-                    if (level.getFluidState(cell.offset(dx, -down, dz)).is(FluidTags.LAVA)) {
+                    if (Terrain.fluid(level, cell.offset(dx, -down, dz)).is(FluidTags.LAVA)) {
                         return true;
                     }
                 }
@@ -211,14 +211,14 @@ public final class Moves {
         for (int up = -1; up <= 1; up++) {
             for (Direction side : Plane.HORIZONTAL) {
                 BlockPos cell = at.above(up).relative(side);
-                if (!level.getFluidState(cell).isEmpty()) {
+                if (!Terrain.fluid(level, cell).isEmpty()) {
                     walls.add(cell.immutable());
                 }
             }
         }
 
         BlockPos roof = at.above(2);
-        if (!level.getFluidState(roof).isEmpty()) {
+        if (!Terrain.fluid(level, roof).isEmpty()) {
             walls.add(roof.immutable());
         }
 
@@ -241,7 +241,7 @@ public final class Moves {
     }
 
     private static boolean wet(BlockGetter level, BlockPos feet) {
-        return level.getFluidState(feet).getType().isSame(Fluids.WATER) || level.getFluidState(feet.above()).getType().isSame(Fluids.WATER);
+        return Terrain.fluid(level, feet).getType().isSame(Fluids.WATER) || Terrain.fluid(level, feet.above()).getType().isSame(Fluids.WATER);
     }
 
     private static void laying(BlockGetter level, BlockPos at, Moves.Body body, List<Move> out) {
@@ -320,12 +320,12 @@ public final class Moves {
     }
 
     private static boolean leanable(BlockGetter level, BlockPos cell) {
-        BlockState state = level.getBlockState(cell);
+        BlockState state = Terrain.state(level, cell);
         return !state.canBeReplaced() && !Terrain.unknown(state);
     }
 
     private static boolean canReplace(BlockGetter level, BlockPos cell) {
-        return level.getBlockState(cell).canBeReplaced();
+        return Terrain.state(level, cell).canBeReplaced();
     }
 
     public static boolean canLayWith(ItemStack stack) {
@@ -403,7 +403,7 @@ public final class Moves {
     }
 
     private static boolean height(BlockGetter level, BlockPos at, int step2, int bound) {
-        if (WATER_REPAIRS && !level.getFluidState(at).isSource()) {
+        if (WATER_REPAIRS && !Terrain.fluid(level, at).isSource()) {
             MutableBlockPos toward = at.mutable();
 
             for (int i = 0; i <= bound; i++) {
@@ -1114,10 +1114,10 @@ public final class Moves {
 
         BlockPos mech = Terrain.mechPos(level, cell, from);
         if (mech != null) {
-            return Terrain.plate(level.getBlockState(mech)) ? 0.0 : 6.0;
+            return Terrain.plate(Terrain.state(level, mech)) ? 0.0 : 6.0;
         }
 
-        BlockState state = level.getBlockState(cell);
+        BlockState state = Terrain.state(level, cell);
         return Terrain.openableDoor(state) && Terrain.shut(state) ? 6.0 : 1000000.0;
     }
 
@@ -1228,7 +1228,7 @@ public final class Moves {
     private static void descend(BlockGetter level, BlockPos at, BlockPos ahead, Direction side, Moves.Body body, List<Move> out) {
         for (int depth = 1; depth <= 16; depth++) {
             BlockPos below = ahead.below(depth);
-            BlockState state = level.getBlockState(below);
+            BlockState state = Terrain.state(level, below);
             if (Terrain.standable(level, below, body.height(), state)) {
                 if (depth > 3.0 && !Terrain.wet(state)) {
                     return;
@@ -1288,7 +1288,7 @@ public final class Moves {
     }
 
     private static double price(BlockGetter level, BlockPos cell, Moves.Digging digs) {
-        BlockState state = level.getBlockState(cell);
+        BlockState state = Terrain.state(level, cell);
         if (Terrain.leaky(level, cell, state)) {
             return 1000000.0;
         }
@@ -1308,7 +1308,7 @@ public final class Moves {
             BlockPos up = cell.above();
             if (!cells.contains(up)) {
                 for (int i = 0; i < 32; i++) {
-                    BlockState state = level.getBlockState(up);
+                    BlockState state = Terrain.state(level, up);
                     if (!(state.getBlock() instanceof FallingBlock)) {
                         break;
                     }
@@ -1387,9 +1387,9 @@ public final class Moves {
                 }
             }
         } else {
-            if (level.getBlockState(from).isAir() && level.getBlockState(from.above()).isAir()) {
+            if (Terrain.state(level, from).isAir() && Terrain.state(level, from.above()).isAir()) {
                 for (BlockPos cell = from.below(); cell.getY() >= to.getY(); cell = cell.below()) {
-                    if (!level.getBlockState(cell).getCollisionShape(level, cell).isEmpty()) {
+                    if (!Terrain.state(level, cell).getCollisionShape(level, cell).isEmpty()) {
                         out.add(cell);
                         break;
                     }
@@ -1541,7 +1541,7 @@ public final class Moves {
     private static boolean space(BlockGetter level, BlockPos cell) {
         for (Direction side : Plane.HORIZONTAL) {
             BlockPos nearby = cell.relative(side);
-            if (Terrain.passable(level, nearby) || level.getBlockState(nearby).is(BlockTags.LEAVES)) {
+            if (Terrain.passable(level, nearby) || Terrain.state(level, nearby).is(BlockTags.LEAVES)) {
                 return true;
             }
         }
