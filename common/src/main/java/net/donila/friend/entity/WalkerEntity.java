@@ -1813,6 +1813,12 @@ public class WalkerEntity extends PathfinderMob {
     }
 
     private void swimLook() {
+        if (!this.level().isClientSide && net.donila.friend.module.AeronauticsModule.riding(this)) {
+            if (this.getPose() != Pose.SITTING) {
+                this.setPose(Pose.SITTING);
+            }
+            return;
+        }
         if (!this.level().isClientSide && !this.isSleeping() && !this.withoutConsciousness()) {
             boolean afloat = !this.isPassenger() && this.deepWater() && this.rows();
             if (afloat != this.isSwimming()) {

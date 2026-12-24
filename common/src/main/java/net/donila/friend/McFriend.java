@@ -116,6 +116,7 @@ public class McFriend {
             optionalModules.run();
         });
         FriendModules.register("pingwheel", "pingwheel", net.donila.friend.module.pingwheel.PingWheelModule::new);
+        net.donila.friend.module.BoryaRagdollOff.register();
         BoryaBag.register();
         Peepers.register();
         Sounds.register();

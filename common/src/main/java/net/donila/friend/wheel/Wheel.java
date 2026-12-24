@@ -176,10 +176,10 @@ public final class Wheel {
         String wait = wait(borya);
         net.donila.friend.module.AeronauticsModule.Offer ship = net.donila.friend.module.AeronauticsModule.offer(borya, player);
         if (ship != null) {
-            answer.add(new WheelShow.Answer("поехали", "Поехали со мной", ship.may(), ship.why()));
+            answer.add(new WheelShow.Answer("поехали", "Поехали со мной", ship.may(), ship.why(), INTERACTION));
         }
         if (net.donila.friend.module.AeronauticsModule.riding(borya)) {
-            answer.add(new WheelShow.Answer("слезь", "Встань", true, ""));
+            answer.add(new WheelShow.Answer("слезь", "Встань", true, "", INTERACTION));
         }
         if (borya.switched("ходить за мной")) {
             boolean locked = borya.mine().locked();

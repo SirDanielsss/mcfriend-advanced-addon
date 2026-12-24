@@ -167,18 +167,28 @@ public final class AeronauticsModule implements FriendModule {
         if (!(borya.level() instanceof ServerLevel level) || player.level() != level) return false;
         if (borya.isSleeping() || borya.inFaint() || !borya.isAlive()) return false;
         Found found = findSeat(level, player);
-        if (found == null || borya.distanceToSqr(found.seatWorld) > maxBoardDistanceSqr()) return false;
+        if (found == null) {
+            McFriend.LOGGER.info("Боря: не нашёл рядом корабль со свободным сиденьем (игрок {})", player.blockPosition().toShortString());
+            return false;
+        }
+        double toSeat = Math.sqrt(borya.distanceToSqr(found.seatWorld));
+        if (toSeat * toSeat > maxBoardDistanceSqr()) {
+            McFriend.LOGGER.info("Боря: до сиденья {} бл — далеко (Боря {}, сиденье {})", Math.round(toSeat * 10.0) / 10.0, borya.blockPosition().toShortString(), found.seatWorld);
+            return false;
+        }
         if (borya.getVehicle() != null) borya.stopRiding();
         borya.stop();
         borya.getNavigation().stop();
         clearTags(borya);
         borya.addTag(RIDE + found.uuid);
-        BlockPos local = found.local;
-        borya.addTag(SEAT + local.getX() + ":" + local.getY() + ":" + local.getZ());
-        seatAt(borya, found.pose, local);
+        BlockPos seat = found.seat;
+        borya.addTag(SEAT + seat.getX() + ":" + seat.getY() + ":" + seat.getZ());
+        borya.setNoGravity(true);
+        borya.noPhysics = true;
+        seatAt(borya, found.pose, seat);
         borya.setPose(Pose.SITTING);
         borya.answer2(McFriend.id("create_ship_board"), player);
-        McFriend.LOGGER.info("Боря: сажусь на корабль {} в {}", found.uuid, local.toShortString());
+        McFriend.LOGGER.info("Боря: сажусь на корабль {} в {} (мир {})", found.uuid, seat.toShortString(), found.seatWorld);
         return true;
     }
 
@@ -191,7 +201,7 @@ public final class AeronauticsModule implements FriendModule {
             if (sub != null) {
                 Object pose = pose(sub);
                 if (pose != null) {
-                    Vec3 where = transform(pose, localVec(tag.local.getX(), tag.local.getY() + 0.5, tag.local.getZ()));
+                    Vec3 where = transform(pose, seatVec(tag.seat, 1.0));
                     borya.setPos(where.x, where.y, where.z);
                     borya.xo = where.x;
                     borya.yo = where.y;
@@ -202,6 +212,8 @@ public final class AeronauticsModule implements FriendModule {
             }
         }
         clearTags(borya);
+        borya.setNoGravity(false);
+        borya.noPhysics = false;
         borya.setPose(Pose.STANDING);
         borya.setDeltaMovement(Vec3.ZERO);
         borya.resetFallDistance();
@@ -216,18 +228,20 @@ public final class AeronauticsModule implements FriendModule {
         ShipTag tag = readTag(borya);
         if (tag == null || !(borya.level() instanceof ServerLevel level)) {
             clearTags(borya);
-            borya.setPose(Pose.STANDING);
+            release(borya);
             return;
         }
         Object sub = findSubLevel(level, tag.uuid);
         Object pose = sub == null ? null : pose(sub);
         if (pose == null) {
             clearTags(borya);
-            borya.setPose(Pose.STANDING);
+            release(borya);
             return;
         }
-        seatAt(borya, pose, tag.local);
+        seatAt(borya, pose, tag.seat);
         if (!borya.hasPose(Pose.SITTING)) borya.setPose(Pose.SITTING);
+        if (!borya.isNoGravity()) borya.setNoGravity(true);
+        borya.noPhysics = true;
         borya.setDeltaMovement(Vec3.ZERO);
         borya.getNavigation().stop();
         borya.resetFallDistance();
@@ -238,8 +252,8 @@ public final class AeronauticsModule implements FriendModule {
         return d * d;
     }
 
-    private static void seatAt(BoryaEntity borya, Object pose, BlockPos local) {
-        Vec3 where = transform(pose, localVec(local.getX(), local.getY(), local.getZ()));
+    private static void seatAt(BoryaEntity borya, Object pose, BlockPos seat) {
+        Vec3 where = transform(pose, seatVec(seat, 0.0625));
         borya.setPos(where.x, where.y, where.z);
         borya.xo = where.x;
         borya.yo = where.y;
@@ -249,9 +263,17 @@ public final class AeronauticsModule implements FriendModule {
         faceShip(borya, pose);
     }
 
-    /** Block coordinates inside a Sable plot are relative to the plot centre; feet sit just above the seat block. */
-    private static Vec3 localVec(double x, double y, double z) {
-        return new Vec3(x + 0.5, y + 0.0625, z + 0.5);
+    /** Position of the seat block in Sable's plot coordinates: bottom centre of the block, raised by {@code yOffset}. */
+    private static Vec3 seatVec(BlockPos seat, double yOffset) {
+        return new Vec3(seat.getX() + 0.5, seat.getY() + yOffset, seat.getZ() + 0.5);
+    }
+
+    private static void release(BoryaEntity borya) {
+        borya.setNoGravity(false);
+        borya.noPhysics = false;
+        borya.setPose(Pose.STANDING);
+        borya.setDeltaMovement(Vec3.ZERO);
+        borya.resetFallDistance();
     }
 
     private static void faceShip(BoryaEntity borya, Object pose) {
@@ -273,7 +295,7 @@ public final class AeronauticsModule implements FriendModule {
         }
     }
 
-    private record Found(UUID uuid, Object pose, BlockPos local, Vec3 seatWorld) {}
+    private record Found(UUID uuid, Object pose, BlockPos seat, Vec3 seatWorld) {}
 
     private static Found findSeat(ServerLevel level, ServerPlayer player) {
         try {
@@ -313,24 +335,24 @@ public final class AeronauticsModule implements FriendModule {
             BlockPos fallback = null;
             double nearest = Double.MAX_VALUE;
             double nearestAny = Double.MAX_VALUE;
-            for (BlockPos local : seats) {
-                Vec3 world = transform(pose, localVec(local.getX(), local.getY(), local.getZ()));
+            for (BlockPos seat : seats) {
+                Vec3 world = transform(pose, seatVec(seat, 0.0625));
                 double horizontal = Math.hypot(world.x - player.getX(), world.z - player.getZ());
                 double vertical = Math.abs(world.y - player.getY());
                 double score = horizontal + vertical * 0.25;
                 if (score < nearestAny) {
                     nearestAny = score;
-                    fallback = local;
+                    fallback = seat;
                 }
                 boolean playersSeat = horizontal < 0.75 && vertical < 1.5;
                 if (!playersSeat && score < nearest) {
                     nearest = score;
-                    pick = local;
+                    pick = seat;
                 }
             }
             if (pick == null) pick = fallback;
             if (pick == null) return null;
-            Vec3 seatWorld = transform(pose, localVec(pick.getX(), pick.getY(), pick.getZ()));
+            Vec3 seatWorld = transform(pose, seatVec(pick, 0.0625));
             return new Found(uuid, pose, pick.immutable(), seatWorld);
         } catch (ReflectiveOperationException | RuntimeException trouble) {
             McFriend.LOGGER.warn("Боря: не удалось найти сиденье на корабле: {}", trouble.toString());
@@ -376,7 +398,7 @@ public final class AeronauticsModule implements FriendModule {
         for (BlockPos local : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
             BlockState state = (BlockState) getBlockState.invoke(embedded, local);
             if (state != null && seatBlockType != null && seatBlockType.isInstance(state.getBlock())) {
-                found.add(local.immutable());
+                found.add(local.offset(center).immutable());
             }
         }
         List<BlockPos> result = List.copyOf(found);
@@ -419,11 +441,11 @@ public final class AeronauticsModule implements FriendModule {
         }
     }
 
-    private record ShipTag(UUID uuid, BlockPos local) {}
+    private record ShipTag(UUID uuid, BlockPos seat) {}
 
     private static ShipTag readTag(BoryaEntity borya) {
         UUID uuid = null;
-        BlockPos local = null;
+        BlockPos seat = null;
         for (String tag : borya.getTags()) {
             if (tag.startsWith(RIDE)) {
                 try {
@@ -434,14 +456,14 @@ public final class AeronauticsModule implements FriendModule {
                 String[] bits = tag.substring(SEAT.length()).split(":");
                 if (bits.length == 3) {
                     try {
-                        local = new BlockPos(Integer.parseInt(bits[0]), Integer.parseInt(bits[1]), Integer.parseInt(bits[2]));
+                        seat = new BlockPos(Integer.parseInt(bits[0]), Integer.parseInt(bits[1]), Integer.parseInt(bits[2]));
                     } catch (NumberFormatException ignored) {
                     }
                 }
             }
         }
-        if (uuid == null || local == null) return null;
-        return new ShipTag(uuid, local);
+        if (uuid == null || seat == null) return null;
+        return new ShipTag(uuid, seat);
     }
 
     private static void clearTags(BoryaEntity borya) {
