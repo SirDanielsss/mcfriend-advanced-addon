@@ -9,8 +9,10 @@ import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -30,8 +32,14 @@ public final class AeronauticsModule implements FriendModule {
     private static final String SEAT = "mcfriend.aeronautics.seat:";
     private static final String OWNER = "mcfriend.aeronautics.owner:";
     private static final String TRIP = "mcfriend.aeronautics.trip:";
-    private static final double SIT_HORIZONTAL = 1.75;
+    private static final double SIT_HORIZONTAL = 2.25;
     private static final double SIT_VERTICAL = 1.5;
+    /**
+     * Create's SeatEntity puts a player at seat block bottom + SeatEntity height (0.35) + 0.0625
+     * minus the player's vehicle attachment (0.6): B - 0.1875. Borya's own model is player-sized, so
+     * use the same height instead of sitting at block-bottom + 0.0625 like on a full block.
+     */
+    private static final double SEAT_Y_OFFSET = 0.35 + 0.0625 - 0.6;
     private static final long SEAT_CACHE_MS = 5000L;
     private static final double SHIP_SEARCH_RADIUS = 24.0;
     private static final Map<UUID, Seats> CACHE = new HashMap<>();
@@ -227,15 +235,44 @@ public final class AeronauticsModule implements FriendModule {
     }
 
     private static void mount(BoryaEntity borya, UUID uuid, Object pose, BlockPos seat, Vec3 seatWorld, ServerPlayer player) {
+        sit(borya, uuid, pose, seat, seatWorld, player != null ? player : null, true, "сажусь на корабль");
+    }
+
+    private static void sit(
+            BoryaEntity borya, UUID uuid, Object pose, BlockPos seat, Vec3 seatWorld, ServerPlayer player, boolean announce, String why) {
         clearTags(borya);
+        if (borya.getVehicle() != null) borya.stopRiding();
         borya.addTag(RIDE + uuid);
         borya.addTag(SEAT + seat.getX() + ":" + seat.getY() + ":" + seat.getZ());
         borya.setNoGravity(true);
         borya.noPhysics = true;
         seatAt(borya, pose, seat);
         borya.setPose(Pose.SITTING);
-        if (player != null) borya.answer2(McFriend.id("create_ship_board"), player);
-        McFriend.LOGGER.info("Боря: сажусь на корабль {} в {} (мир {})", uuid, seat.toShortString(), seatWorld);
+        if (announce && player != null) borya.answer2(McFriend.id("create_ship_board"), player);
+        McFriend.LOGGER.info("Боря: {} {} в {} (мир {})", why, uuid, seat.toShortString(), seatWorld);
+    }
+
+    /** A Create seat block captured Borya as a vanilla passenger; take him over so he follows the moving ship. */
+    private static boolean adoptSeat(BoryaEntity borya) {
+        Entity vehicle = borya.getVehicle();
+        if (vehicle == null || !isCreateSeat(vehicle) || !(borya.level() instanceof ServerLevel level)) return false;
+        Found found = findSeatNear(level, borya.position(), 6.0);
+        if (found == null) return false;
+        Object pose = pose(found.sub);
+        if (pose == null) return false;
+        borya.stopRiding();
+        clearTags(borya);
+        borya.stop();
+        borya.getNavigation().stop();
+        sit(borya, found.uuid, pose, found.seat, found.seatWorld, null, false, "сел на сиденье корабля");
+        return true;
+    }
+
+    private static boolean isCreateSeat(Entity entity) {
+        if (entity == null) return false;
+        var id = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        if (id != null && "create".equals(id.getNamespace()) && "seat".equals(id.getPath())) return true;
+        return entity.getClass().getName().equals("com.simibubi.create.content.contraptions.actors.seat.SeatEntity");
     }
 
     /** Stand Borya up from the ship seat, leaving him standing on the ship deck. */
@@ -243,7 +280,9 @@ public final class AeronauticsModule implements FriendModule {
         if (!riding(borya)) {
             if (!walking(borya)) return false;
             clearTags(borya);
+            if (borya.getVehicle() != null) borya.stopRiding();
             borya.stop();
+            borya.getNavigation().stop();
             if (player != null) borya.answer2(McFriend.id("create_ship_leave"), player);
             McFriend.LOGGER.info("Боря: отменяю посадку на корабль");
             return true;
@@ -266,6 +305,9 @@ public final class AeronauticsModule implements FriendModule {
             }
         }
         clearTags(borya);
+        if (borya.getVehicle() != null) borya.stopRiding();
+        borya.stop();
+        borya.getNavigation().stop();
         borya.setNoGravity(false);
         borya.noPhysics = false;
         borya.setPose(Pose.STANDING);
@@ -320,7 +362,11 @@ public final class AeronauticsModule implements FriendModule {
     public void tick(BoryaEntity borya) {
         if (!isAvailable()) return;
         if (!riding(borya)) {
-            if (walking(borya)) tickWalk(borya);
+            if (walking(borya)) {
+                tickWalk(borya);
+            } else {
+                adoptSeat(borya);
+            }
             return;
         }
         ShipTag tag = readTag(borya);
@@ -333,7 +379,13 @@ public final class AeronauticsModule implements FriendModule {
         Object pose = sub == null ? null : pose(sub);
         if (pose == null) {
             clearTags(borya);
+            borya.stop();
             release(borya);
+            return;
+        }
+        if (!stillSeat(sub, tag.seat)) {
+            McFriend.LOGGER.info("Боря: сиденье на корабле сломано — встаю");
+            leave(borya, null);
             return;
         }
         seatAt(borya, pose, tag.seat);
@@ -356,21 +408,26 @@ public final class AeronauticsModule implements FriendModule {
             clearTags(borya);
             return;
         }
-        int trip = readTrip(borya);
-        if (trip >= 0 && borya.trip() != trip) {
+        if (borya.getVehicle() != null) {
+            if (isCreateSeat(borya.getVehicle())) {
+                adoptSeat(borya);
+                return;
+            }
             clearTags(borya);
-            McFriend.LOGGER.info("Боря: отменил посадку на корабль — новая команда");
+            borya.stop();
+            McFriend.LOGGER.info("Боря: посадка на корабль отменена — я на транспорте");
             return;
         }
         Object sub = findSubLevel(level, tag.uuid);
         Object pose = sub == null ? null : pose(sub);
         if (pose == null) {
             clearTags(borya);
+            borya.stop();
             release(borya);
             McFriend.LOGGER.info("Боря: корабль исчез — посадка отменена");
             return;
         }
-        Vec3 seatWorld = transform(pose, seatVec(tag.seat, 0.0625));
+        Vec3 seatWorld = transform(pose, seatRest(tag.seat));
         if (closeToSeat(borya, seatWorld)) {
             clearTags(borya);
             borya.stop();
@@ -378,8 +435,21 @@ public final class AeronauticsModule implements FriendModule {
             mount(borya, tag.uuid, pose, tag.seat, seatWorld, owner(level, borya));
             return;
         }
+        DeckSpot spot = deckSpot(sub, pose, tag.seat);
+        int trip = readTrip(borya);
+        if (trip >= 0 && borya.trip() != trip) {
+            BlockPos goal = borya.goalsMove();
+            boolean sameOrder = goal == null || goal.distSqr(spot.worldCell) <= 16.0;
+            if (!sameOrder) {
+                clearTags(borya);
+                McFriend.LOGGER.info("Боря: отменил посадку на корабль — новая команда");
+                return;
+            }
+            // Route finished or an idle task called stop() — keep boarding, just refresh the ticket.
+            removePrefix(borya, TRIP);
+            borya.addTag(TRIP + borya.trip());
+        }
         if (borya.tickCount % 10 == 0) {
-            DeckSpot spot = deckSpot(sub, pose, tag.seat);
             BlockPos target = spot.worldCell;
             BlockPos goal = borya.goalsMove();
             if (goal == null || goal.distSqr(target) > 4.0) {
@@ -443,7 +513,7 @@ public final class AeronauticsModule implements FriendModule {
     }
 
     private static void seatAt(BoryaEntity borya, Object pose, BlockPos seat) {
-        Vec3 where = transform(pose, seatVec(seat, 0.0625));
+        Vec3 where = transform(pose, seatRest(seat));
         borya.setPos(where.x, where.y, where.z);
         borya.xo = where.x;
         borya.yo = where.y;
@@ -456,6 +526,24 @@ public final class AeronauticsModule implements FriendModule {
     /** Position of the seat block in Sable's plot coordinates: bottom centre of the block, raised by {@code yOffset}. */
     private static Vec3 seatVec(BlockPos seat, double yOffset) {
         return new Vec3(seat.getX() + 0.5, seat.getY() + yOffset, seat.getZ() + 0.5);
+    }
+
+    /** Rider height matching a player sitting on Create's SeatEntity. */
+    private static Vec3 seatRest(BlockPos seat) {
+        return seatVec(seat, SEAT_Y_OFFSET);
+    }
+
+    private static boolean stillSeat(Object sub, BlockPos seat) {
+        try {
+            Object plot = getPlot.invoke(sub);
+            Object embedded = plot == null ? null : getEmbedded.invoke(plot);
+            Object centerObject = plot == null ? null : getCenterBlock.invoke(plot);
+            if (embedded == null || !(centerObject instanceof BlockPos center) || seatBlockType == null) return true;
+            BlockState state = (BlockState) getBlockState.invoke(embedded, seat.subtract(center));
+            return state != null && seatBlockType.isInstance(state.getBlock());
+        } catch (ReflectiveOperationException | RuntimeException trouble) {
+            return true;
+        }
     }
 
     private static void release(BoryaEntity borya) {
@@ -488,6 +576,14 @@ public final class AeronauticsModule implements FriendModule {
     private record Found(UUID uuid, Object sub, Object pose, BlockPos seat, Vec3 seatWorld) {}
 
     private static Found findSeat(ServerLevel level, ServerPlayer player) {
+        return findSeat(level, player.position(), player.getY() + player.getBbHeight() * 0.5, SHIP_SEARCH_RADIUS, true);
+    }
+
+    private static Found findSeatNear(ServerLevel level, Vec3 at, double radius) {
+        return findSeat(level, at, at.y, radius, false);
+    }
+
+    private static Found findSeat(ServerLevel level, Vec3 at, double pointY, double radius, boolean skipPlayersSeat) {
         try {
             Object container = getContainer.invoke(null, level);
             if (container == null) return null;
@@ -498,9 +594,9 @@ public final class AeronauticsModule implements FriendModule {
                 if (removed(sub)) continue;
                 Object box = boundingBox.invoke(sub);
                 if (box == null) continue;
-                double px = player.getX();
-                double py = player.getY() + player.getBbHeight() * 0.5;
-                double pz = player.getZ();
+                double px = at.x;
+                double py = pointY;
+                double pz = at.z;
                 double distance;
                 if (Boolean.TRUE.equals(contains.invoke(box, px, py, pz))) {
                     distance = 0.0;
@@ -510,7 +606,7 @@ public final class AeronauticsModule implements FriendModule {
                     double dz = clampDistance(box, boxMinZ, boxMaxZ, pz);
                     distance = dx * dx + dy * dy + dz * dz;
                 }
-                if (distance < best && distance <= SHIP_SEARCH_RADIUS * SHIP_SEARCH_RADIUS) {
+                if (distance < best && distance <= radius * radius) {
                     best = distance;
                     chosen = sub;
                 }
@@ -526,15 +622,15 @@ public final class AeronauticsModule implements FriendModule {
             double nearest = Double.MAX_VALUE;
             double nearestAny = Double.MAX_VALUE;
             for (BlockPos seat : seats) {
-                Vec3 world = transform(pose, seatVec(seat, 0.0625));
-                double horizontal = Math.hypot(world.x - player.getX(), world.z - player.getZ());
-                double vertical = Math.abs(world.y - player.getY());
+                Vec3 world = transform(pose, seatRest(seat));
+                double horizontal = Math.hypot(world.x - at.x, world.z - at.z);
+                double vertical = Math.abs(world.y - at.y);
                 double score = horizontal + vertical * 0.25;
                 if (score < nearestAny) {
                     nearestAny = score;
                     fallback = seat;
                 }
-                boolean playersSeat = horizontal < 0.75 && vertical < 1.5;
+                boolean playersSeat = skipPlayersSeat && horizontal < 0.75 && vertical < 1.5;
                 if (!playersSeat && score < nearest) {
                     nearest = score;
                     pick = seat;
@@ -542,7 +638,7 @@ public final class AeronauticsModule implements FriendModule {
             }
             if (pick == null) pick = fallback;
             if (pick == null) return null;
-            Vec3 seatWorld = transform(pose, seatVec(pick, 0.0625));
+            Vec3 seatWorld = transform(pose, seatRest(pick));
             return new Found(uuid, chosen, pose, pick.immutable(), seatWorld);
         } catch (ReflectiveOperationException | RuntimeException trouble) {
             McFriend.LOGGER.warn("Боря: не удалось найти сиденье на корабле: {}", trouble.toString());

@@ -720,7 +720,11 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
 
     @Override
     public Vec3 getVehicleAttachmentPoint(Entity vehicle) {
-        return vehicle instanceof Boat ? Player.DEFAULT_VEHICLE_ATTACHMENT : super.getVehicleAttachmentPoint(vehicle);
+        if (vehicle instanceof Boat) return Player.DEFAULT_VEHICLE_ATTACHMENT;
+        if (vehicle != null && vehicle.getClass().getName().equals("com.simibubi.create.content.contraptions.actors.seat.SeatEntity")) {
+            return Player.DEFAULT_VEHICLE_ATTACHMENT;
+        }
+        return super.getVehicleAttachmentPoint(vehicle);
     }
 
     // Vanilla repositions the rider after tick() and aligns the head with the hull.

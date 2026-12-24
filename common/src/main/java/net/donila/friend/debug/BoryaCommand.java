@@ -377,7 +377,8 @@ public final class BoryaCommand {
         out.add("  клетка: " + feet.toShortString() + " | скорость: " + String.format(Locale.ROOT, "%.3f, %.3f, %.3f", b.getDeltaMovement().x, b.getDeltaMovement().y, b.getDeltaMovement().z)
             + " | на земле: " + (b.onGround() ? "да" : "нет")
             + " | в воде: " + (b.isInWater() ? "да" : "нет")
-            + " | пассажир: " + (b.isPassenger() || b.getVehicle() != null ? "да" : "нет"));
+            + " | пассажир: " + (b.getVehicle() == null ? "нет"
+                : "да (" + net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(b.getVehicle().getType()) + ")"));
         out.add("  присел: " + (b.crouchNow() ? "да" : "нет") + " (isCrouching=" + b.isCrouching() + ")"
             + " | прыжок/оторвался: " + (b.inJump() ? "да, тик " + b.tickAir() : "нет")
             + " | поза: " + b.getPose() + " | noGravity: " + b.isNoGravity());
