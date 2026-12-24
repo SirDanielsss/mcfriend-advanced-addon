@@ -196,16 +196,17 @@ public final class AeronauticsModule implements FriendModule {
     public static boolean leave(BoryaEntity borya, ServerPlayer player) {
         if (!riding(borya)) return false;
         ShipTag tag = readTag(borya);
+        Vec3 stood = null;
         if (tag != null && borya.level() instanceof ServerLevel level) {
             Object sub = findSubLevel(level, tag.uuid);
             if (sub != null) {
                 Object pose = pose(sub);
                 if (pose != null) {
-                    Vec3 where = transform(pose, seatVec(tag.seat, 1.0));
-                    borya.setPos(where.x, where.y, where.z);
-                    borya.xo = where.x;
-                    borya.yo = where.y;
-                    borya.zo = where.z;
+                    stood = standWorld(sub, pose, tag.seat);
+                    borya.setPos(stood.x, stood.y, stood.z);
+                    borya.xo = stood.x;
+                    borya.yo = stood.y;
+                    borya.zo = stood.z;
                     borya.setOnGround(true);
                     faceShip(borya, pose);
                 }
@@ -218,8 +219,38 @@ public final class AeronauticsModule implements FriendModule {
         borya.setDeltaMovement(Vec3.ZERO);
         borya.resetFallDistance();
         if (player != null) borya.answer2(McFriend.id("create_ship_leave"), player);
-        McFriend.LOGGER.info("Боря: встаю с сиденья корабля");
+        McFriend.LOGGER.info("Боря: встаю с сиденья корабля (мир {})", stood);
         return true;
+    }
+
+    /**
+     * Find a deck spot next to the seat to stand on. Leaving Borya right above the seat block would
+     * make Create's seat logic sit him down again as soon as he touches it.
+     */
+    private static Vec3 standWorld(Object sub, Object pose, BlockPos seat) {
+        try {
+            Object plot = getPlot.invoke(sub);
+            Object embedded = plot == null ? null : getEmbedded.invoke(plot);
+            Object centerObject = plot == null ? null : getCenterBlock.invoke(plot);
+            if (embedded != null && centerObject instanceof BlockPos center) {
+                int[][] offsets = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}};
+                for (int[] d : offsets) {
+                    BlockPos spot = seat.offset(d[0], 0, d[1]);
+                    BlockPos local = spot.subtract(center);
+                    BlockState here = (BlockState) getBlockState.invoke(embedded, local);
+                    BlockState above = (BlockState) getBlockState.invoke(embedded, local.above());
+                    BlockState below = (BlockState) getBlockState.invoke(embedded, local.below());
+                    if (here == null || above == null || below == null) continue;
+                    boolean seatBelow = seatBlockType != null && seatBlockType.isInstance(below.getBlock());
+                    if (here.isAir() && above.isAir() && !below.isAir() && !seatBelow) {
+                        return transform(pose, new Vec3(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5));
+                    }
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException trouble) {
+            McFriend.LOGGER.warn("Боря: не удалось найти место рядом с сиденьем: {}", trouble.toString());
+        }
+        return transform(pose, new Vec3(seat.getX() + 1.5, seat.getY() + 0.0625, seat.getZ() + 0.5));
     }
 
     @Override
