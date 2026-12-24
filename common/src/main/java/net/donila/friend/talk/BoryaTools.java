@@ -49,6 +49,8 @@ public final class BoryaTools {
 
     static {
         map("иди", "follow_me", "follow the player / go with them", "иди за мной");
+        map("поехали", "board_ship", "board the ship/airship and sit in a free seat with the player", "поехали со мной (на корабле)");
+        map("слезь", "leave_ship", "stand up and leave the ship seat", "встань / слезь с корабля");
         map("не_ходи", "stop_following", "stop following the player, go about your own business", "можешь не ходить за мной");
         map("домой", "go_home", "go home", "иди домой");
         map("вести_домой", "lead_home", "lead the player back home", "выведи нас домой");
@@ -202,7 +204,9 @@ public final class BoryaTools {
                 + " never just say you will do it without the call. Voice recognition may garble words: understand the intent "
                 + "(\"dig a tree\" = gather wood, \"come here\"/\"let's go\" = follow me, \"get something to eat\" = find food). "
                 + "Do not invent refusals or excuses like hunger or tiredness: if a command truly cannot run right now, the tool "
-                + "returns the real reason — briefly tell the player that reason. If you just asked the player a question "
+                + "returns the real reason — briefly tell the player that reason. If the player is on a ship/airship and invites "
+                + "you aboard (e.g. \"let's go with me\"), call board_ship; when they ask you to get up/off the seat, call leave_ship. "
+                + "A plain \"let's go\" on foot is still follow_me. If you just asked the player a question "
                 + "(for example \"Will you feed me?\") and they give you a new command instead of answering — treat it as \"not now\" "
                 + "and do the command. To give/drop an item the player asked for, call give_item with item and count (0 = all) "
                 + "using your bag list from your state; if you don't have it, the tool will say so. To answer what is in your bag, "
@@ -218,7 +222,9 @@ public final class BoryaTools {
             + " нельзя просто пообещать «сейчас нарублю» без вызова — это значит, что просьба не выполнена. "
             + "Голос может распознаваться с ошибками: понимай по смыслу («копай дерево» = рубить дерево, «подойди»/«пойдём» = иди за мной, "
             + "«добудь поесть» = найди еды). Не придумывай отказы и причины вроде голода или усталости: если действие сейчас правда нельзя, "
-            + "команда вернёт настоящую причину — коротко передай её игроку. Если ты только что задал игроку вопрос (например, «Покормишь?»), "
+            + "команда вернёт настоящую причину — коротко передай её игроку. Если игрок на корабле/дирижабле и зовёт тебя с собой "
+            + "(«поехали со мной»), вызови board_ship; если просит встать/слезть с сиденья — leave_ship. Обычное «пошли/поехали» "
+            + "пешком — это follow_me. Если ты только что задал игроку вопрос (например, «Покормишь?»), "
             + "а он вместо ответа даёт новую команду — считай это ответом «не сейчас» и выполни команду. После вызова коротко скажи, "
             + "что делаешь, своим голосом. Если игрок просит дать/скинуть/бросить предмет — вызови give_item, укажи item и count "
             + "(0 — все подходящие) по списку своей сумки из состояния; если такого нет, инструмент сам скажет. На вопрос «что у тебя "

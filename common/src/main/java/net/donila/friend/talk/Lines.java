@@ -851,6 +851,8 @@ public final class Lines {
         McFriend.id("adastra_no_oxygen"),
         McFriend.id("adastra_climate"),
         McFriend.id("create_moving"),
+        McFriend.id("create_ship_board"),
+        McFriend.id("create_ship_leave"),
         McFriend.id("combat_roll_notice"),
         McFriend.id("season_low_food"),
         McFriend.id("patpat_admire"),

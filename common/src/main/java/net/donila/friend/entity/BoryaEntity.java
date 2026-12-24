@@ -3092,7 +3092,8 @@ public class BoryaEntity extends WalkerEntity implements Faced, Speaks {
         this.waitAnswer();
         Teleport.tick(this);
         this.longRun.tick(this);
-        if (!net.donila.friend.module.dynamictrees.DynamicTreesModule.waiting(this) || FriendModules.ridingWithPlayer(this)) {
+        if (!net.donila.friend.module.AeronauticsModule.riding(this)
+                && (!net.donila.friend.module.dynamictrees.DynamicTreesModule.waiting(this) || FriendModules.ridingWithPlayer(this))) {
             this.tasks.tick(this);
         }
         this.gear.tick(this);

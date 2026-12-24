@@ -1887,7 +1887,7 @@ public class WalkerEntity extends PathfinderMob {
 
     protected void customServerAiStep() {
         super.customServerAiStep();
-        if (this.withoutConsciousness()) {
+        if (this.withoutConsciousness() || net.donila.friend.module.AeronauticsModule.riding(this)) {
             this.getNavigation().stop();
             Vec3 v = this.getDeltaMovement();
             this.setDeltaMovement(0.0, v.y, 0.0);

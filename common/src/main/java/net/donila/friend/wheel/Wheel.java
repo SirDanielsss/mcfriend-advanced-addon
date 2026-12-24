@@ -174,6 +174,13 @@ public final class Wheel {
             return answer;
         }
         String wait = wait(borya);
+        net.donila.friend.module.AeronauticsModule.Offer ship = net.donila.friend.module.AeronauticsModule.offer(borya, player);
+        if (ship != null) {
+            answer.add(new WheelShow.Answer("поехали", "Поехали со мной", ship.may(), ship.why()));
+        }
+        if (net.donila.friend.module.AeronauticsModule.riding(borya)) {
+            answer.add(new WheelShow.Answer("слезь", "Встань", true, ""));
+        }
         if (borya.switched("ходить за мной")) {
             boolean locked = borya.mine().locked();
             boolean far = borya.behindMeFar();
@@ -1075,6 +1082,18 @@ public final class Wheel {
                 case "дрова_пусть":
                     borya.firewood().answer = "пусть";
                     break;
+                case "поехали":
+                    if (!net.donila.friend.module.AeronauticsModule.board(borya, player)) {
+                        return false;
+                    }
+                    McFriend.LOGGER.info("Боря: колесо — «Поехали со мной»");
+                    return true;
+                case "слезь":
+                    if (!net.donila.friend.module.AeronauticsModule.leave(borya, player)) {
+                        return false;
+                    }
+                    McFriend.LOGGER.info("Боря: колесо — «Встань»");
+                    return true;
                 default:
                     if (answer.id().startsWith("дерево:")) {
                         return firewoodBegan(player, borya, Integer.parseInt(answer.id().substring("дерево".length() + 1)));

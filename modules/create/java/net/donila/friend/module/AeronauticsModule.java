@@ -1,0 +1,454 @@
+package net.donila.friend.module;
+
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import net.donila.friend.McFriend;
+import net.donila.friend.entity.BoryaEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Create Aeronautics / Sable: Borya recognises airships and other sub-level vessels and can sit on
+ * a free Create seat on board when the player says "поехали со мной", then stand up on request.
+ *
+ * <p>Sable ships are not Create contraption entities: their blocks live in a {@code SubLevel} plot and
+ * the ship is moved by a {@code Pose3d}. Borya is kept seated by transforming the saved local seat
+ * position through the current ship pose every tick. Reflection keeps this module compilable without
+ * Sable or Create on the classpath; it stays inert when those mods are absent.
+ */
+public final class AeronauticsModule implements FriendModule {
+    private static final String RIDE = "mcfriend.aeronautics.ship:";
+    private static final String SEAT = "mcfriend.aeronautics.seat:";
+    private static final long SEAT_CACHE_MS = 5000L;
+    private static final double SHIP_SEARCH_RADIUS = 24.0;
+    private static final Map<UUID, Seats> CACHE = new HashMap<>();
+    private static volatile boolean available;
+
+    private static Class<?> poseType;
+    private static Class<?> box3dType;
+    private static Class<?> box3iType;
+    private static Method getContainer;
+    private static Method getAllSubLevels;
+    private static Method getSubLevel;
+    private static Method logicalPose;
+    private static Method boundingBox;
+    private static Method getPlot;
+    private static Method isRemoved;
+    private static Method getUniqueId;
+    private static Method getEmbedded;
+    private static Method getCenterBlock;
+    private static Method plotBounds;
+    private static Method getBlockState;
+    private static Method posePosition;
+    private static Method poseNormal;
+    private static Method contains;
+    private static Method boxMinX;
+    private static Method boxMinY;
+    private static Method boxMinZ;
+    private static Method boxMaxX;
+    private static Method boxMaxY;
+    private static Method boxMaxZ;
+    private static Method iMinX;
+    private static Method iMinY;
+    private static Method iMinZ;
+    private static Method iMaxX;
+    private static Method iMaxY;
+    private static Method iMaxZ;
+    private static Class<?> seatBlockType;
+
+    public static void register() {
+        FriendModules.define("aeronautics", "true");
+        FriendModules.define("aeronautics.boardDistance", "24");
+        FriendModules.register("aeronautics", "sable", AeronauticsModule::new);
+    }
+
+    public static boolean isAvailable() {
+        return available && FriendModules.enabled("aeronautics");
+    }
+
+    public record Offer(boolean may, String why) {}
+
+    private record Seats(List<BlockPos> positions, long expires) {}
+
+    @Override
+    public String id() {
+        return "aeronautics";
+    }
+
+    @Override
+    public void init() {
+        try {
+            Class<?> containerType = Class.forName("dev.ryanhcode.sable.api.sublevel.SubLevelContainer");
+            Class<?> subLevelType = Class.forName("dev.ryanhcode.sable.sublevel.SubLevel");
+            poseType = Class.forName("dev.ryanhcode.sable.companion.math.Pose3dc");
+            box3dType = Class.forName("dev.ryanhcode.sable.companion.math.BoundingBox3dc");
+            box3iType = Class.forName("dev.ryanhcode.sable.companion.math.BoundingBox3ic");
+            Class<?> plotType = Class.forName("dev.ryanhcode.sable.sublevel.plot.LevelPlot");
+            Class<?> embeddedType = Class.forName("dev.ryanhcode.sable.sublevel.plot.EmbeddedPlotLevelAccessor");
+            getContainer = containerType.getMethod("getContainer", ServerLevel.class);
+            getAllSubLevels = containerType.getMethod("getAllSubLevels");
+            getSubLevel = containerType.getMethod("getSubLevel", UUID.class);
+            logicalPose = subLevelType.getMethod("logicalPose");
+            boundingBox = subLevelType.getMethod("boundingBox");
+            getPlot = subLevelType.getMethod("getPlot");
+            isRemoved = subLevelType.getMethod("isRemoved");
+            getUniqueId = subLevelType.getMethod("getUniqueId");
+            getEmbedded = plotType.getMethod("getEmbeddedLevelAccessor");
+            getCenterBlock = plotType.getMethod("getCenterBlock");
+            plotBounds = plotType.getMethod("getBoundingBox");
+            getBlockState = embeddedType.getMethod("getBlockState", BlockPos.class);
+            posePosition = poseType.getMethod("transformPosition", Vec3.class);
+            poseNormal = poseType.getMethod("transformNormal", Vec3.class);
+            contains = box3dType.getMethod("contains", double.class, double.class, double.class);
+            boxMinX = box3dType.getMethod("minX");
+            boxMinY = box3dType.getMethod("minY");
+            boxMinZ = box3dType.getMethod("minZ");
+            boxMaxX = box3dType.getMethod("maxX");
+            boxMaxY = box3dType.getMethod("maxY");
+            boxMaxZ = box3dType.getMethod("maxZ");
+            iMinX = box3iType.getMethod("minX");
+            iMinY = box3iType.getMethod("minY");
+            iMinZ = box3iType.getMethod("minZ");
+            iMaxX = box3iType.getMethod("maxX");
+            iMaxY = box3iType.getMethod("maxY");
+            iMaxZ = box3iType.getMethod("maxZ");
+            seatBlockType = Class.forName("com.simibubi.create.content.contraptions.actors.seat.SeatBlock");
+            available = true;
+        } catch (ReflectiveOperationException | LinkageError error) {
+            available = false;
+            McFriend.LOGGER.warn("Could not bind Sable ship hooks for Create Aeronautics", error);
+        }
+    }
+
+    @Override
+    public void serverStarted() {
+        CACHE.clear();
+    }
+
+    /** Is Borya currently attached to a ship seat? */
+    public static boolean riding(net.minecraft.world.entity.Entity entity) {
+        if (entity == null) return false;
+        for (String tag : entity.getTags()) {
+            if (tag.startsWith(RIDE)) return true;
+        }
+        return false;
+    }
+
+    /** Wheel/LLM entry: is there a ship nearby and can Borya board it? */
+    public static Offer offer(BoryaEntity borya, ServerPlayer player) {
+        if (!isAvailable() || borya.perished() || riding(borya)) return null;
+        if (!(borya.level() instanceof ServerLevel level) || player.level() != level) return null;
+        Found found = findSeat(level, player);
+        if (found == null) return null;
+        String why = "";
+        if (borya.isSleeping()) {
+            why = "Боря спит";
+        } else if (borya.inFaint()) {
+            why = "Боря в обмороке";
+        } else if (!borya.isAlive()) {
+            why = "Боря не в себе";
+        } else if (borya.distanceToSqr(found.seatWorld) > maxBoardDistanceSqr()) {
+            why = "Боря далеко";
+        }
+        return new Offer(why.isEmpty(), why);
+    }
+
+    /** Sit Borya on the nearest free seat of the player's ship. */
+    public static boolean board(BoryaEntity borya, ServerPlayer player) {
+        if (!isAvailable() || riding(borya) || borya.perished()) return false;
+        if (!(borya.level() instanceof ServerLevel level) || player.level() != level) return false;
+        if (borya.isSleeping() || borya.inFaint() || !borya.isAlive()) return false;
+        Found found = findSeat(level, player);
+        if (found == null || borya.distanceToSqr(found.seatWorld) > maxBoardDistanceSqr()) return false;
+        if (borya.getVehicle() != null) borya.stopRiding();
+        borya.stop();
+        borya.getNavigation().stop();
+        clearTags(borya);
+        borya.addTag(RIDE + found.uuid);
+        BlockPos local = found.local;
+        borya.addTag(SEAT + local.getX() + ":" + local.getY() + ":" + local.getZ());
+        seatAt(borya, found.pose, local);
+        borya.setPose(Pose.SITTING);
+        borya.answer2(McFriend.id("create_ship_board"), player);
+        McFriend.LOGGER.info("Боря: сажусь на корабль {} в {}", found.uuid, local.toShortString());
+        return true;
+    }
+
+    /** Stand Borya up from the ship seat, leaving him standing on the ship deck. */
+    public static boolean leave(BoryaEntity borya, ServerPlayer player) {
+        if (!riding(borya)) return false;
+        ShipTag tag = readTag(borya);
+        if (tag != null && borya.level() instanceof ServerLevel level) {
+            Object sub = findSubLevel(level, tag.uuid);
+            if (sub != null) {
+                Object pose = pose(sub);
+                if (pose != null) {
+                    Vec3 where = transform(pose, localVec(tag.local.getX(), tag.local.getY() + 0.5, tag.local.getZ()));
+                    borya.setPos(where.x, where.y, where.z);
+                    borya.xo = where.x;
+                    borya.yo = where.y;
+                    borya.zo = where.z;
+                    borya.setOnGround(true);
+                    faceShip(borya, pose);
+                }
+            }
+        }
+        clearTags(borya);
+        borya.setPose(Pose.STANDING);
+        borya.setDeltaMovement(Vec3.ZERO);
+        borya.resetFallDistance();
+        if (player != null) borya.answer2(McFriend.id("create_ship_leave"), player);
+        McFriend.LOGGER.info("Боря: встаю с сиденья корабля");
+        return true;
+    }
+
+    @Override
+    public void tick(BoryaEntity borya) {
+        if (!isAvailable() || !riding(borya)) return;
+        ShipTag tag = readTag(borya);
+        if (tag == null || !(borya.level() instanceof ServerLevel level)) {
+            clearTags(borya);
+            borya.setPose(Pose.STANDING);
+            return;
+        }
+        Object sub = findSubLevel(level, tag.uuid);
+        Object pose = sub == null ? null : pose(sub);
+        if (pose == null) {
+            clearTags(borya);
+            borya.setPose(Pose.STANDING);
+            return;
+        }
+        seatAt(borya, pose, tag.local);
+        if (!borya.hasPose(Pose.SITTING)) borya.setPose(Pose.SITTING);
+        borya.setDeltaMovement(Vec3.ZERO);
+        borya.getNavigation().stop();
+        borya.resetFallDistance();
+    }
+
+    private static double maxBoardDistanceSqr() {
+        double d = FriendModules.integer("aeronautics.boardDistance", 3, 64);
+        return d * d;
+    }
+
+    private static void seatAt(BoryaEntity borya, Object pose, BlockPos local) {
+        Vec3 where = transform(pose, localVec(local.getX(), local.getY(), local.getZ()));
+        borya.setPos(where.x, where.y, where.z);
+        borya.xo = where.x;
+        borya.yo = where.y;
+        borya.zo = where.z;
+        borya.setOnGround(true);
+        borya.resetFallDistance();
+        faceShip(borya, pose);
+    }
+
+    /** Block coordinates inside a Sable plot are relative to the plot centre; feet sit just above the seat block. */
+    private static Vec3 localVec(double x, double y, double z) {
+        return new Vec3(x + 0.5, y + 0.0625, z + 0.5);
+    }
+
+    private static void faceShip(BoryaEntity borya, Object pose) {
+        try {
+            Object normal = poseNormal.invoke(pose, new Vec3(0.0, 0.0, 1.0));
+            if (normal instanceof Vec3 forward) {
+                float yaw = (float) (Math.atan2(-forward.x, forward.z) * 180.0 / Math.PI);
+                borya.setYRot(yaw);
+                borya.yRotO = yaw;
+                borya.setYBodyRot(yaw);
+                borya.yBodyRotO = yaw;
+                borya.setYHeadRot(yaw);
+                borya.yHeadRotO = yaw;
+                borya.setXRot(0.0F);
+                borya.xRotO = 0.0F;
+            }
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            // Orientation is cosmetic; keep the old one if the pose is unavailable.
+        }
+    }
+
+    private record Found(UUID uuid, Object pose, BlockPos local, Vec3 seatWorld) {}
+
+    private static Found findSeat(ServerLevel level, ServerPlayer player) {
+        try {
+            Object container = getContainer.invoke(null, level);
+            if (container == null) return null;
+            Object chosen = null;
+            double best = Double.MAX_VALUE;
+            Iterable<?> all = (Iterable<?>) getAllSubLevels.invoke(container);
+            for (Object sub : all) {
+                if (removed(sub)) continue;
+                Object box = boundingBox.invoke(sub);
+                if (box == null) continue;
+                double px = player.getX();
+                double py = player.getY() + player.getBbHeight() * 0.5;
+                double pz = player.getZ();
+                double distance;
+                if (Boolean.TRUE.equals(contains.invoke(box, px, py, pz))) {
+                    distance = 0.0;
+                } else {
+                    double dx = clampDistance(box, boxMinX, boxMaxX, px);
+                    double dy = clampDistance(box, boxMinY, boxMaxY, py);
+                    double dz = clampDistance(box, boxMinZ, boxMaxZ, pz);
+                    distance = dx * dx + dy * dy + dz * dz;
+                }
+                if (distance < best && distance <= SHIP_SEARCH_RADIUS * SHIP_SEARCH_RADIUS) {
+                    best = distance;
+                    chosen = sub;
+                }
+            }
+            if (chosen == null) return null;
+            Object pose = pose(chosen);
+            if (pose == null) return null;
+            UUID uuid = (UUID) getUniqueId.invoke(chosen);
+            List<BlockPos> seats = seats(chosen);
+            if (seats.isEmpty()) return null;
+            BlockPos pick = null;
+            BlockPos fallback = null;
+            double nearest = Double.MAX_VALUE;
+            double nearestAny = Double.MAX_VALUE;
+            for (BlockPos local : seats) {
+                Vec3 world = transform(pose, localVec(local.getX(), local.getY(), local.getZ()));
+                double horizontal = Math.hypot(world.x - player.getX(), world.z - player.getZ());
+                double vertical = Math.abs(world.y - player.getY());
+                double score = horizontal + vertical * 0.25;
+                if (score < nearestAny) {
+                    nearestAny = score;
+                    fallback = local;
+                }
+                boolean playersSeat = horizontal < 0.75 && vertical < 1.5;
+                if (!playersSeat && score < nearest) {
+                    nearest = score;
+                    pick = local;
+                }
+            }
+            if (pick == null) pick = fallback;
+            if (pick == null) return null;
+            Vec3 seatWorld = transform(pose, localVec(pick.getX(), pick.getY(), pick.getZ()));
+            return new Found(uuid, pose, pick.immutable(), seatWorld);
+        } catch (ReflectiveOperationException | RuntimeException trouble) {
+            McFriend.LOGGER.warn("Боря: не удалось найти сиденье на корабле: {}", trouble.toString());
+            return null;
+        }
+    }
+
+    private static double clampDistance(Object box, Method low, Method high, double value) throws ReflectiveOperationException {
+        double lo = ((Number) low.invoke(box)).doubleValue();
+        double hi = ((Number) high.invoke(box)).doubleValue();
+        if (value < lo) return lo - value;
+        if (value > hi) return value - hi;
+        return 0.0;
+    }
+
+    private static List<BlockPos> seats(Object sub) throws ReflectiveOperationException {
+        UUID uuid = (UUID) getUniqueId.invoke(sub);
+        long now = System.currentTimeMillis();
+        Seats cached = CACHE.get(uuid);
+        if (cached != null && now < cached.expires) {
+            return cached.positions;
+        }
+        Object plot = getPlot.invoke(sub);
+        if (plot == null) return List.of();
+        Object embedded = getEmbedded.invoke(plot);
+        Object centerObject = getCenterBlock.invoke(plot);
+        Object box = plotBounds.invoke(plot);
+        if (embedded == null || !(centerObject instanceof BlockPos center) || box == null) return List.of();
+        int minX = ((Number) iMinX.invoke(box)).intValue() - center.getX();
+        int minY = ((Number) iMinY.invoke(box)).intValue() - center.getY();
+        int minZ = ((Number) iMinZ.invoke(box)).intValue() - center.getZ();
+        int maxX = ((Number) iMaxX.invoke(box)).intValue() - center.getX();
+        int maxY = ((Number) iMaxY.invoke(box)).intValue() - center.getY();
+        int maxZ = ((Number) iMaxZ.invoke(box)).intValue() - center.getZ();
+        if (maxX < minX || maxY < minY || maxZ < minZ) return List.of();
+        long volume = (long) (maxX - minX + 1) * (maxY - minY + 1) * (maxZ - minZ + 1);
+        if (volume > 262_144L) {
+            maxX = Math.min(maxX, minX + 63);
+            maxY = Math.min(maxY, minY + 63);
+            maxZ = Math.min(maxZ, minZ + 63);
+        }
+        List<BlockPos> found = new ArrayList<>();
+        for (BlockPos local : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
+            BlockState state = (BlockState) getBlockState.invoke(embedded, local);
+            if (state != null && seatBlockType != null && seatBlockType.isInstance(state.getBlock())) {
+                found.add(local.immutable());
+            }
+        }
+        List<BlockPos> result = List.copyOf(found);
+        CACHE.put(uuid, new Seats(result, now + SEAT_CACHE_MS));
+        if (CACHE.size() > 64) CACHE.clear();
+        return result;
+    }
+
+    private static Object findSubLevel(ServerLevel level, UUID uuid) {
+        try {
+            Object container = getContainer.invoke(null, level);
+            Object sub = container == null ? null : getSubLevel.invoke(container, uuid);
+            if (sub != null && removed(sub)) return null;
+            return sub;
+        } catch (ReflectiveOperationException | RuntimeException over) {
+            McFriend.LOGGER.warn("Боря: не удалось найти корабль по UUID: {}", over.toString());
+            return null;
+        }
+    }
+
+    private static Object pose(Object sub) {
+        try {
+            return logicalPose.invoke(sub);
+        } catch (ReflectiveOperationException | RuntimeException over) {
+            McFriend.LOGGER.warn("Боря: не удалось прочитать положение корабля: {}", over.toString());
+            return null;
+        }
+    }
+
+    private static boolean removed(Object sub) throws ReflectiveOperationException {
+        return Boolean.TRUE.equals(isRemoved.invoke(sub));
+    }
+
+    private static Vec3 transform(Object pose, Vec3 local) {
+        try {
+            Object out = posePosition.invoke(pose, local);
+            return out instanceof Vec3 v ? v : local;
+        } catch (ReflectiveOperationException | RuntimeException over) {
+            return local;
+        }
+    }
+
+    private record ShipTag(UUID uuid, BlockPos local) {}
+
+    private static ShipTag readTag(BoryaEntity borya) {
+        UUID uuid = null;
+        BlockPos local = null;
+        for (String tag : borya.getTags()) {
+            if (tag.startsWith(RIDE)) {
+                try {
+                    uuid = UUID.fromString(tag.substring(RIDE.length()));
+                } catch (IllegalArgumentException ignored) {
+                }
+            } else if (tag.startsWith(SEAT)) {
+                String[] bits = tag.substring(SEAT.length()).split(":");
+                if (bits.length == 3) {
+                    try {
+                        local = new BlockPos(Integer.parseInt(bits[0]), Integer.parseInt(bits[1]), Integer.parseInt(bits[2]));
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+        }
+        if (uuid == null || local == null) return null;
+        return new ShipTag(uuid, local);
+    }
+
+    private static void clearTags(BoryaEntity borya) {
+        for (String tag : new ArrayList<>(borya.getTags())) {
+            if (tag.startsWith(RIDE) || tag.startsWith(SEAT)) {
+                borya.removeTag(tag);
+            }
+        }
+    }
+}

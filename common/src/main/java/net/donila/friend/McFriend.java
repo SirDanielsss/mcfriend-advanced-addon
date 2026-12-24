@@ -108,6 +108,7 @@ public class McFriend {
             AdAstraConditions.register();
             net.donila.friend.task.Tasks.registerIntegrations();
             CreateTerrain.register();
+            net.donila.friend.module.AeronauticsModule.register();
             CombatIntegrations.register();
             net.donila.friend.task.Butchercraft.register();
             net.donila.friend.task.Ae2Module.register();

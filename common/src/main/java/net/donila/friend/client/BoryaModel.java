@@ -98,6 +98,21 @@ final class BoryaModel extends PlayerModel<WalkerEntity> {
             this.leftSleeve.copyFrom(this.leftArm);
             this.rightPants.copyFrom(this.rightLeg);
             this.leftPants.copyFrom(this.leftLeg);
+        } else if (who.hasPose(Pose.SITTING)) {
+            this.rightLeg.xRot = -1.4137167F;
+            this.rightLeg.yRot = 0.31415927F;
+            this.rightLeg.zRot = 0.07853982F;
+            this.leftLeg.xRot = -1.4137167F;
+            this.leftLeg.yRot = -0.31415927F;
+            this.leftLeg.zRot = -0.07853982F;
+            this.rightArm.xRot = -0.35F;
+            this.leftArm.xRot = -0.35F;
+            this.rightArm.zRot = 0.05F;
+            this.leftArm.zRot = -0.05F;
+            this.rightSleeve.copyFrom(this.rightArm);
+            this.leftSleeve.copyFrom(this.leftArm);
+            this.rightPants.copyFrom(this.rightLeg);
+            this.leftPants.copyFrom(this.leftLeg);
         } else {
             boolean show3 = who instanceof BoryaEntity borya && borya.show3();
             if (show3
@@ -112,7 +127,7 @@ final class BoryaModel extends PlayerModel<WalkerEntity> {
             }
         }
         if (who instanceof BoryaEntity borya && !who.isSleeping() && !who.isUsingItem()
-                && !who.isInWater() && !who.isPassenger()) {
+                && !who.isInWater() && !who.isPassenger() && !who.hasPose(Pose.SITTING)) {
             this.animateGesture(borya, time);
         }
         this.swayTail(who, step2, span, time);
