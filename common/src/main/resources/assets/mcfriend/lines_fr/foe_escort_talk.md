@@ -1,0 +1,16 @@
+# Mission escorte : en route.
+взгляд настороженный
+1. Il fait noir comme dans un four... [взгляд настороженный]
+2. Heureusement que t'es là. [взгляд радость] [тебе]
+3. Tout fait peur la nuit. [взгляд испуг]
+4. Tu pars pas, hein ? [взгляд грусть] [тебе]
+5. T'entends ? Non ? Laisse tomber. [взгляд настороженный] [тебе]
+6. Je crois qu'il y a quelqu'un là-bas... [взгляд настороженный]
+7. Le jour, ça fait pas peur du tout ici. [взгляд грусть]
+8. T'as pas peur la nuit, toi ? [взгляд вопрос] [тебе]
+9. J'ai pas peur. Je suis juste prudent. [взгляд не испугался]
+10. Les étoiles sont jolies. Mais la lumière du jour, ce serait mieux. [взгляд грусть] [ясно] [не под крышей]
+11. Allez, le matin. [взгляд грусть]
+12. Je suis plus calme avec toi. [взгляд радость] [тебе]
+13. C'est quoi ce bruissement ? [взгляд настороженный]
+14. C'est bien d'avoir un ami. [взгляд радость] [тебе]

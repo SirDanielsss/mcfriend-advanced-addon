@@ -1,0 +1,26 @@
+{
+	"schemaVersion": 1,
+	"id": "mcfriend",
+	"version": "${version}",
+	"name": "Боря",
+	"description": "Друг, который живёт рядом, учится у тебя и растёт вместе с тобой. Бета.",
+	"authors": ["DoNila"],
+	"license": "All-Rights-Reserved",
+	"icon": "assets/mcfriend/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["net.donila.friend.fabric.McFriendFabric"],
+		"client": ["net.donila.friend.fabric.McFriendClientFabric"]
+	},
+	"mixins": [
+		"mcfriend.mixins.json",
+		"mcfriend-fabric.mixins.json",
+		"mcfriend-client.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.14.24",
+		"minecraft": "~1.16.5",
+		"java": ">=16",
+		"fabric": "*"
+	}
+}

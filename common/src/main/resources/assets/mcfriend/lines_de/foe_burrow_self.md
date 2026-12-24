@@ -1,0 +1,17 @@
+# From the burrow: home's close, I'll run myself
+взгляд радость
+1. Danke, dass du gekommen bist! Ich geh nach Hause, ist nicht weit. [тебе]
+2. Bis nach Hause ist es nicht weit, das schaff ich allein! [тебе]
+3. Ich geh nach Hause! Musst mich nicht begleiten, ich find den Weg. [тебе]
+4. Puh, rausgekommen! Ich renn jetzt nach Hause. [тебе]
+5. Du bist für mich gekommen! Danke, ab hier schaff ich's allein. [тебе]
+6. Ich geh nach Hause, solange es ruhig ist! [тебе]
+7. Solange die Biester weg sind, flitz ich nach Hause! [тебе]
+8. Danke! Nach Hause schaff ich's allein. [тебе]
+9. Ist nah, du musst mich nicht bringen! [тебе]
+10. So, ich renn nach Hause! Pass auch auf dich auf. [тебе]
+11. Danke, dass du mich gefunden hast! Ich geh nach Hause. [тебе]
+12. Genug im Bau gesessen, ich geh nach Hause! [тебе]
+13. Ich renn nach Hause! Danke, dass du gekommen bist! [тебе]
+14. Keine Sorge, nach Hause ist es nicht weit. [тебе]
+15. Ich geh nach Hause! Und du treib dich auch nicht zu lange rum. [тебе]

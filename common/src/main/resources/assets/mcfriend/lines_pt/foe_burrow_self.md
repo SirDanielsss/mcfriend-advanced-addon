@@ -1,0 +1,17 @@
+# Da toca: a casa é perto, vou sozinho
+взгляд радость
+1. Valeu por vir! Tô indo pra casa, não é longe. [тебе]
+2. A casa não é longe, eu chego sozinho! [тебе]
+3. Tô indo pra casa! Não precisa me levar, eu acho o caminho. [тебе]
+4. Ufa, saí! Correndo pra casa agora. [тебе]
+5. Você veio me buscar! Valeu, daqui eu me viro. [тебе]
+6. Vou pra casa enquanto tá tranquilo! [тебе]
+7. Enquanto os malvados sumiram, vou voando pra casa! [тебе]
+8. Valeu! Consigo chegar em casa sozinho. [тебе]
+9. É pertinho, não precisa me acompanhar! [тебе]
+10. Certo, correndo pra casa! Se cuida também. [тебе]
+11. Valeu por me achar! Tô indo pra casa. [тебе]
+12. Chega de ficar na toca, vou pra casa! [тебе]
+13. Tô correndo pra casa! Valeu por vir! [тебе]
+14. Relaxa, a casa não é longe. [тебе]
+15. Tô indo pra casa! E você também não fica andando por aí muito tempo. [тебе]

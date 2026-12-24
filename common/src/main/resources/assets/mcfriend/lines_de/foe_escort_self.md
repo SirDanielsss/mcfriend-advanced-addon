@@ -1,0 +1,17 @@
+# Escort: home's nearby, I'm good from here
+взгляд радость
+1. Danke fürs Begleiten! Ab hier schaff ich's. [тебе]
+2. Ab hier geht's, ich bin praktisch zu Hause! Danke! [тебе]
+3. Zuhause ist nah! Danke, den Rest sprinte ich. [тебе]
+4. Du hast mich fast den ganzen Weg gebracht, jetzt geht's! [тебе]
+5. Danke für die Gesellschaft! Ab hier flitz ich. [тебе]
+6. So, ab hier mach ich das! Danke! [тебе]
+7. Ab hier renn ich, du musst mich nicht weiter bringen. Danke! [тебе]
+8. Mit dir war's nicht gruselig! Ab hier geht's. [тебе]
+9. Fast da! Danke, ich bin weg. [тебе]
+10. Danke! Ab hier geht's, gute Nacht! [тебе]
+11. Du bist der Beste! Zuhause ist nah, ich komm klar. [тебе]
+12. Danke, dass du mich nicht im Stich gelassen hast! Ab hier geht's. [тебе]
+13. Zuhause ist nah! Danke, dass du mitgegangen bist. [тебе]
+14. Ab hier geht's, danke! Du bist echt einer von den Guten. [тебе]
+15. Danke! Ab hier ist es nicht mehr gruselig. [тебе]

@@ -1,0 +1,42 @@
+title: "[В команду] "
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо, что хотите помогать с «Борей»! Чтобы вступить в команду, нужно:
+        - **3 принятых PR** в этот репозиторий;
+        - желание поддерживать проект дальше: ревьюить PR, отвечать в Issues и обсуждениях.
+
+        ⚠️ Обсуждения публичные: всё, что вы здесь напишете, включая Telegram, увидят все.
+  - type: input
+    id: telegram
+    attributes:
+      label: Telegram
+      description: "Ник для связи, например @username"
+      placeholder: "@username"
+    validations:
+      required: true
+  - type: textarea
+    id: prs
+    attributes:
+      label: Ваши принятые PR
+      description: "Ссылки на минимум 3 влитых PR"
+      placeholder: |
+        - https://github.com/Sollarix-Software/mcfriend-advanced/pull/...
+    validations:
+      required: true
+  - type: textarea
+    id: about
+    attributes:
+      label: Чем хотите заниматься
+      description: "Загрузчики и версии, которые знаете; что готовы поддерживать"
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Подтверждение
+      options:
+        - label: Я прочитал CONTRIBUTING и согласен, что мод не монетизируется
+          required: true

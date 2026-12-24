@@ -1,0 +1,17 @@
+# This shovel's too much for me
+взгляд вопрос
+1. Das hab ich noch nicht gelernt. Hier, nimm sie zurück. [взгляд вопрос] [тебе]
+2. Wie gräbt man überhaupt damit? Halt sie mal kurz. [взгляд вопрос] [тебе]
+3. Ich grab noch mit den Pfoten. Hier. [взгляд обычный] [тебе] [деревянная]
+4. Ich kann nicht mal mit einer hölzernen umgehen. Hier. [взгляд грусть] [тебе] [деревянная]
+5. Das soll eine Schaufel sein? Dachte, das ist ein Stock. Hier. [взгляд удивление] [тебе] [деревянная]
+6. Stein? Ziemlich schwer. Nimm sie zurück. [взгляд удивление] [тебе] [каменная]
+7. Mit einer steinernen hau ich mir auf die Pfote. Hier. [взгляд испуг] [тебе] [каменная]
+8. Eisen? Das ist was für Profis. Hier. [взгляд обычный] [тебе] [железная]
+9. Schöne Schaufel. Schade, dass ich ein mieser Gräber bin. Hier. [взгляд грусть] [тебе] [железная]
+10. Gold? Damit in Erde zu graben fühlt sich falsch an. Hier. [взгляд прищур] [тебе] [золотая]
+11. Die glänzt so! Ich hab Angst, sie zu zerkratzen. Nimm sie zurück. [взгляд испуг] [тебе] [золотая]
+12. Diamant? Dafür ist es noch zu früh für mich. Hier. [взгляд удивление] [тебе] [алмазная]
+13. Bist du verrückt? Diamant ist nur für Schätze. Hier. [взгляд удивление] [тебе] [алмазная]
+14. Eine Schaufel aus dem Nether? Die macht mir Angst. Hier. [взгляд испуг] [тебе] [незеритовая]
+15. Damit graben nur Meister. Hier. [взгляд прищур] [тебе] [незеритовая]

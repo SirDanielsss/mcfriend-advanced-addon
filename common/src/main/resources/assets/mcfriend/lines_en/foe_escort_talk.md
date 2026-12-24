@@ -1,0 +1,16 @@
+# Escort mission: on the road.
+взгляд настороженный
+1. It's dark as... [взгляд настороженный]
+2. Good thing you're here. [взгляд радость] [тебе]
+3. Everything's so scary at night. [взгляд испуг]
+4. You're not leaving, right? [взгляд грусть] [тебе]
+5. Hear that? No? Whatever. [взгляд настороженный] [тебе]
+6. Think there's someone there... [взгляд настороженный]
+7. Not scary here at all by day. [взгляд грусть]
+8. You not scared at night? [взгляд вопрос] [тебе]
+9. I'm not scared. Just cautious. [взгляд не испугался]
+10. Stars are pretty. But daylight'd be better. [взгляд грусть] [ясно] [не под крышей]
+11. Come on, morning. [взгляд грусть]
+12. I'm calmer with you. [взгляд радость] [тебе]
+13. What's that rustling? [взгляд настороженный]
+14. Good to have a friend. [взгляд радость] [тебе]

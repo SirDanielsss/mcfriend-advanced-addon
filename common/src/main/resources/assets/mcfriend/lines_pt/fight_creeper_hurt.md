@@ -1,0 +1,16 @@
+# O creeper explodiu e pegou no Borya.
+взгляд испуг
+1. Ai! Me pegou! [взгляд испуг]
+2. [пауза 1] Ai ai, que dor! [взгляд испуг]
+3. [пауза 1] Não deu tempo! [взгляд недовольный]
+4. [пауза 1] Chamuscou meu rabo! [взгляд испуг]
+5. [пауза 1] Uff, me pegou em cheio. [взгляд грусть]
+6. Ai ai ai! [взгляд испуг]
+7. [пауза 1] Meu pelo tá soltando fumaça! [взгляд испуг]
+8. [пауза 1] Faltou só um pouquinho. [взгляд грусть]
+9. [пауза 1] Ah, ótimo, ele me chamuscou. [взгляд недовольный]
+10. [пауза 1] Ai... tô inteiro? Acho que sim. [взгляд вопрос]
+11. [пауза 1] Dói, mas tô vivo. [взгляд грусть]
+12. [пауза 1] Pra que tanto barulho?! [взгляд злость]
+13. [пауза 1] Devia ter corrido mais rápido. [взгляд грусть]
+14. [пауза 1] Da próxima vez corro pra bem mais longe. [взгляд недовольный]

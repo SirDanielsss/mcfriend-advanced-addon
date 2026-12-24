@@ -1,0 +1,23 @@
+# Bed's his now
+взгляд радость
+голос спокойно
+1. Meins? Wirklich meins? Danke! [колесом]
+2. Ein eigenes Bett! Das versteh ich. [колесом]
+3. Juhu, ich hab ein Bett! [колесом]
+4. Ein gutes. Nehm ich. [колесом]
+5. Hier schlafe ich. Jede Nacht. [колесом]
+6. Endlich mein eigener Platz. [колесом]
+7. Weich? Teste ich heute Nacht. [колесом]
+8. Danke. Das geb ich niemandem. Na ja, vielleicht dir. [тебе] [колесом]
+9. Verstanden. Das ist mein Bett. [колесом]
+10. Ein eigenes Bett ist fast wie ein Zuhause. [колесом]
+11. Oh, ein zweites Bett. Ist das für mich? [сам]
+12. Ein Bett für mich? Dachte ich mir. [сам]
+13. Du hast ein Bett hingestellt. Ich nehm's. [тебе] [сам]
+14. Zwei Betten – eins für dich, eins für mich. Fair. [тебе] [сам]
+15. Das hier ist meins, oder? Genau. Hab ich entschieden. [сам]
+16. Neues Bett! Erster, meins! [сам]
+17. Wusste, dass du mich nicht vergisst. [тебе] [сам]
+18. Schönes Plätzchen. Hier schlafe ich. [сам]
+19. Danke für das Bett. Hab ich gemerkt. [тебе] [сам]
+20. Jetzt hab ich einen Schlafplatz. [сам]

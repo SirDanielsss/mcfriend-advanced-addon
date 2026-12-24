@@ -1,0 +1,23 @@
+# Fetched it — here, take it.
+взгляд радость
+голос радость
+1. Catch! [взгляд радость] [тебе]
+2. Here's your tree! [взгляд радость] [тебе]
+3. Delivered! [взгляд радость] [тебе]
+4. Heads up! [взгляд радость] [тебе]
+5. Done. Take it. [взгляд обычный] [тебе]
+6. Fresh, straight off the tree. [взгляд радость] [тебе]
+7. Here, just like you asked. [взгляд обычный] [тебе]
+8. Job's done. Take it. [взгляд прищур] [тебе]
+9. Log delivery! [взгляд радость] [тебе]
+10. Here. Prime logs. [взгляд обычный] [тебе]
+11. Here. Don't mention it. [взгляд прищур] [тебе]
+12. Your firewood has arrived. [взгляд радость] [тебе]
+13. Done! [взгляд радость] [тебе]
+14. Take it while it's fresh. [взгляд прищур] [тебе]
+15. Here. Barely dragged it over. [взгляд недовольный] [тебе]
+16. This is for you. [взгляд радость] [тебе]
+17. Here, there's a bunch. [взгляд радость] [тебе]
+18. As promised! [взгляд радость] [тебе]
+19. Take it! [взгляд радость] [тебе]
+20. Done. What's next, boss? [взгляд вопрос] [тебе]

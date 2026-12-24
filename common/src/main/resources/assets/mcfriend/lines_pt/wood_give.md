@@ -1,0 +1,23 @@
+# Peguei — toma.
+взгляд радость
+голос радость
+1. Pega! [взгляд радость] [тебе]
+2. Aqui sua árvore! [взгляд радость] [тебе]
+3. Entregue! [взгляд радость] [тебе]
+4. Lá vai! [взгляд радость] [тебе]
+5. Pronto. Pega. [взгляд обычный] [тебе]
+6. Fresquinho, direto da árvore. [взгляд радость] [тебе]
+7. Toma, como você pediu. [взгляд обычный] [тебе]
+8. Serviço feito. Pega. [взгляд прищур] [тебе]
+9. Entrega de troncos! [взгляд радость] [тебе]
+10. Toma. Troncos de primeira. [взгляд обычный] [тебе]
+11. Toma. Não precisa agradecer. [взгляд прищур] [тебе]
+12. Sua lenha chegou. [взгляд радость] [тебе]
+13. Pronto! [взгляд радость] [тебе]
+14. Pega enquanto tá fresquinho. [взгляд прищур] [тебе]
+15. Toma. Mal consegui arrastar até aqui. [взгляд недовольный] [тебе]
+16. Isso é pra você. [взгляд радость] [тебе]
+17. Toma, tem um monte. [взгляд радость] [тебе]
+18. Como prometido! [взгляд радость] [тебе]
+19. Pega! [взгляд радость] [тебе]
+20. Pronto. E agora, chefe? [взгляд вопрос] [тебе]

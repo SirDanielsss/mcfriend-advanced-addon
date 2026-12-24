@@ -1,0 +1,17 @@
+# Il abandonne le combat
+взгляд испуг
+1. Ouah, il y en a d'autres ! [взгляд испуг] [ещё]
+2. C'est pas ce qu'on avait dit ! [взгляд недовольный] [ещё]
+3. Mais d'où vous sortez tous ?! [взгляд испуг] [ещё]
+4. Un contre un, j'ai dit ! [взгляд испуг] [ещё]
+5. Je peux pas tous vous affronter ! [взгляд испуг] [ещё]
+6. C'est bon, j'en peux plus ! [взгляд испуг] [ранен]
+7. Aïe ! J'en ai assez ! [взгляд испуг] [ранен]
+8. Ça fait mal ! J'abandonne ! [взгляд испуг] [ранен]
+9. Encore un comme ça et je suis fichu ! [взгляд испуг] [ранен]
+10. Bon, j'en ai assez. [взгляд недовольный] [ранен]
+11. Non, c'est trop ! [взгляд испуг]
+12. J'ai changé d'avis ! [взгляд испуг]
+13. Une autre fois ! [взгляд испуг]
+14. Match nul ! Match nul ! [взгляд испуг]
+15. C'était une mauvaise idée ! [взгляд испуг]

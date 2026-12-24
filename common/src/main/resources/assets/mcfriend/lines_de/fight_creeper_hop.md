@@ -1,0 +1,16 @@
+# Creeper's hissing: hit and hop back!
+взгляд испуг
+1. Oh nein nein nein! [взгляд испуг]
+2. Zuschlagen und weg! [взгляд прищур]
+3. Der zischt! Zurück! [взгляд испуг]
+4. Da hast du's! Und weg! [взгляд злость]
+5. Zu langsam! [взгляд прищур]
+6. Zack! Und zurück! [взгляд прищур]
+7. Zisch mich nicht an! [взгляд злость]
+8. Bloß nicht explodieren! [взгляд испуг]
+9. Gut, ich zieh mich zurück! [взгляд настороженный]
+10. Fang! Ich bin weg! [взгляд прищур]
+11. Zischen? Zisch doch selber! [взгляд злость]
+12. Absprung! [взгляд настороженный]
+13. Explodier ohne mich! [взгляд прищур]
+14. Au, heiß! [взгляд испуг]

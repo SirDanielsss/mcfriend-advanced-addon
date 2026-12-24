@@ -1,0 +1,16 @@
+# Missão de escolta: na estrada.
+взгляд настороженный
+1. Tá escuro que só... [взгляд настороженный]
+2. Ainda bem que você tá aqui. [взгляд радость] [тебе]
+3. De noite tudo é tão assustador. [взгляд испуг]
+4. Você não vai embora, né? [взгляд грусть] [тебе]
+5. Ouviu isso? Não? Deixa pra lá. [взгляд настороженный] [тебе]
+6. Acho que tem alguém ali... [взгляд настороженный]
+7. De dia aqui não dá medo nenhum. [взгляд грусть]
+8. Você não tem medo de noite? [взгляд вопрос] [тебе]
+9. Eu não tô com medo. Só cauteloso. [взгляд не испугался]
+10. As estrelas são bonitas. Mas a luz do dia seria melhor. [взгляд грусть] [ясно] [не под крышей]
+11. Vem logo, manhã. [взгляд грусть]
+12. Com você eu fico mais calmo. [взгляд радость] [тебе]
+13. Que barulho é esse? [взгляд настороженный]
+14. É bom ter um amigo. [взгляд радость] [тебе]

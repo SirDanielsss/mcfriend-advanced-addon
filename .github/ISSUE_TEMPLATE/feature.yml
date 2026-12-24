@@ -1,0 +1,34 @@
+name: Идея
+description: Новая возможность или улучшение для Бори
+title: "[Идея] "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Сырые идеи удобнее сначала обсудить в [Ideas](https://github.com/Sollarix-Software/mcfriend-advanced/discussions/categories/ideas). Сюда — когда понятно, что нужно сделать.
+  - type: textarea
+    id: what
+    attributes:
+      label: Что должен уметь Боря
+      description: Опишите так, как это увидит игрок.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Зачем
+      description: Какую проблему или неудобство это решает.
+    validations:
+      required: true
+  - type: textarea
+    id: lines
+    attributes:
+      label: Реплики Бори
+      description: Если у фичи есть реплики — примеры в его голосе.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Участие
+      options:
+        - label: Готов сделать PR сам

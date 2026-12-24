@@ -1,0 +1,21 @@
+# Fez uma coisa de pedra
+взгляд радость
+голос радость
+1. Olha, olha! É {item}! [взгляд радость]
+2. Quem tem {item}? Eu! [взгляд радость]
+3. Sabe o que eu fiz? Isso aqui, {item}! [взгляд радость]
+4. E aqui tá {item}, direto da pedra. [взгляд радость]
+5. Olha só, agora eu tenho {item}, que nem um profissional! [взгляд радость]
+6. Você não vai acreditar, mas agora eu tenho {item}! [взгляд радость]
+7. Apresento: {item}! [взгляд радость]
+8. É {item}! Eu mesmo fiz, juro. [взгляд прищур]
+9. Eba, agora a gente tem {item}! [взгляд радость]
+10. Só pra você saber, {item} tá disponível. É só chamar! [взгляд прищур]
+11. Custou um monte de pedra, mas agora a gente tem {item}! [взгляд обычный]
+12. Quem é o gatinho bonzinho? Eu! Tenho {item}! [взгляд радость]
+13. Olha o que eu sei fazer! É {item}. [взгляд прищур]
+14. Adivinha o que eu tenho. Isso, {item}! [взгляд прищур]
+15. Finalmente consegui {item}! [взгляд радость]
+16. Olha só essa belezura! É {item}. [взгляд радость]
+17. A pedra foi útil! Agora tem {item}. [взгляд радость]
+18. Olha só isso! Eu tenho {item}! [взгляд удивление]

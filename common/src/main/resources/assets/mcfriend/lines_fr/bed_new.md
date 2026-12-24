@@ -1,0 +1,23 @@
+# Le lit est à lui maintenant
+взгляд радость
+голос спокойно
+1. À moi ? Vraiment à moi ? Merci ! [колесом]
+2. Mon propre lit ! Ça, je comprends. [колесом]
+3. Youpi, j'ai un lit ! [колесом]
+4. Il est bien. Je le prends. [колесом]
+5. Je vais dormir ici. Toutes les nuits. [колесом]
+6. Enfin, mon coin à moi. [колесом]
+7. Moelleux ? Je testerai ce soir. [колесом]
+8. Merci. Je ne le donnerai à personne. Enfin, peut-être à toi. [тебе] [колесом]
+9. Compris. C'est mon lit. [колесом]
+10. Un lit à soi, c'est presque une maison. [колесом]
+11. Oh, un deuxième lit. C'est pour moi ? [сам]
+12. Un lit pour moi ? Je m'en doutais. [сам]
+13. Tu as posé un lit. Je le prends. [тебе] [сам]
+14. Deux lits - un pour toi, un pour moi. C'est juste. [тебе] [сам]
+15. Celui-là est à moi, hein ? Oui. J'ai décidé. [сам]
+16. Un nouveau lit ! Je le réserve, il est à moi ! [сам]
+17. Je savais que tu ne m'oublierais pas. [тебе] [сам]
+18. Bel endroit. Je vais dormir ici. [сам]
+19. Merci pour le lit. J'ai remarqué. [тебе] [сам]
+20. Maintenant, j'ai un endroit où dormir. [сам]

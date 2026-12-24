@@ -1,0 +1,16 @@
+# Creeper went boom, Borya's all good
+взгляд радость
+1. [пауза 1] Phew, that was close! [взгляд радость]
+2. [пауза 1] I'm alive! I'm alive! [взгляд радость]
+3. [пауза 1] Barely made it! [взгляд удивление]
+4. [пауза 1] Now that's a boom! [взгляд удивление]
+5. [пауза 1] Good thing I ran off. [взгляд обычный]
+6. [пауза 1] Let's not do that again. [взгляд недовольный]
+7. [пауза 1] I wasn't even scared. Almost. [взгляд не испугался]
+8. [пауза 1] My heart dropped into my paws. [взгляд испуг]
+9. [пауза 1] That was close. [взгляд настороженный]
+10. [пауза 1] Didn't catch me! [взгляд прищур]
+11. [пауза 1] Oh, where's the creeper? Ah, never mind. [взгляд вопрос]
+12. [пауза 1] Fur's intact. Tail's still there. [взгляд радость]
+13. [пауза 1] And the creeper's gone. [взгляд обычный]
+14. [пауза 1] Ran off just in time! [взгляд радость]

@@ -1,0 +1,22 @@
+# Taking on "Get Wood"
+взгляд радость
+голос спокойно
+1. Be right back! [взгляд обычный] [тебе]
+2. On it! [взгляд обычный] [тебе]
+3. Off to chop! [взгляд обычный] [тебе]
+4. Consider it done. [взгляд обычный] [тебе]
+5. Already on my way. [взгляд обычный] [тебе]
+6. Firewood? Easy peasy. [взгляд обычный] [тебе]
+7. Alright! Be back soon. [взгляд обычный] [тебе]
+8. Got it. Chopping now. [взгляд обычный] [тебе]
+9. Yeah! Bringing extra. [взгляд обычный] [тебе]
+10. My pleasure! [взгляд обычный] [тебе]
+11. Coming, coming. [взгляд обычный] [тебе]
+12. Lumberjack Borya reporting for duty. [взгляд радость] [тебе]
+13. One paw here, one paw there. [взгляд прищур] [тебе]
+14. Fine, wait for the logs. [взгляд обычный] [тебе]
+15. Getting it done. [взгляд прищур] [тебе]
+16. Meow-mento! [взгляд прищур] [тебе]
+17. No problem! [взгляд обычный] [тебе]
+18. Aye aye, chopping! [взгляд обычный] [тебе]
+19. Be there in a sec. [взгляд обычный] [тебе]

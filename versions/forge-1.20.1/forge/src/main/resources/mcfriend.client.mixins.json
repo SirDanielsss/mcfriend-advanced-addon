@@ -1,0 +1,22 @@
+{
+	"required": true,
+	"minVersion": "0.8",
+	"package": "net.donila.friend.client.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"refmap": "mcfriend.refmap.json",
+	"client": [
+		"BoryaOptions",
+		"ExampleClientMixin",
+		"ExposureViewfinderSpeech",
+		"GuiTexts",
+		"LegacyExposureViewfinderSpeech",
+		"ModelHeads",
+		"ParticleLightFromWindow"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

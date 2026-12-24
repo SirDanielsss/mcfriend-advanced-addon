@@ -1,0 +1,17 @@
+# Bails on the fight
+взгляд испуг
+1. Whoa, there's more of them! [взгляд испуг] [ещё]
+2. That's not what we agreed on! [взгляд недовольный] [ещё]
+3. Where are you all coming from?! [взгляд испуг] [ещё]
+4. One on one, I said! [взгляд испуг] [ещё]
+5. I can't take all of you! [взгляд испуг] [ещё]
+6. That's it, I can't do this anymore! [взгляд испуг] [ранен]
+7. Ow! I've had enough! [взгляд испуг] [ранен]
+8. That hurts! I'm out! [взгляд испуг] [ранен]
+9. One more like that and I'm done! [взгляд испуг] [ранен]
+10. Right, I've had enough. [взгляд недовольный] [ранен]
+11. Nope, this is too much! [взгляд испуг]
+12. I changed my mind! [взгляд испуг]
+13. Another time! [взгляд испуг]
+14. Draw! Draw! [взгляд испуг]
+15. This was a bad idea! [взгляд испуг]

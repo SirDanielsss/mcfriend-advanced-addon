@@ -1,0 +1,16 @@
+# Creeper went boom, Borya's all good
+взгляд радость
+1. [пауза 1] Puh, das war knapp! [взгляд радость]
+2. [пауза 1] Ich lebe! Ich lebe! [взгляд радость]
+3. [пауза 1] Gerade noch geschafft! [взгляд удивление]
+4. [пауза 1] Das nenn ich mal einen Knall! [взгляд удивление]
+5. [пауза 1] Gut, dass ich weggerannt bin. [взгляд обычный]
+6. [пауза 1] Das machen wir lieber nicht noch mal. [взгляд недовольный]
+7. [пауза 1] Ich hatte nicht mal Angst. Fast. [взгляд не испугался]
+8. [пауза 1] Mir ist das Herz in die Pfoten gerutscht. [взгляд испуг]
+9. [пауза 1] Das war knapp. [взгляд настороженный]
+10. [пауза 1] Hat mich nicht erwischt! [взгляд прищур]
+11. [пауза 1] Oh, wo ist der Creeper? Ach, egal. [взгляд вопрос]
+12. [пауза 1] Fell ist heil. Schwanz ist noch dran. [взгляд радость]
+13. [пауза 1] Und der Creeper ist weg. [взгляд обычный]
+14. [пауза 1] Gerade rechtzeitig weggerannt! [взгляд радость]

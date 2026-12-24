@@ -1,0 +1,21 @@
+# Made a stone thing
+взгляд радость
+голос радость
+1. Look, look! It's a {item}! [взгляд радость]
+2. Who's got the {item}? Me! [взгляд радость]
+3. Know what I made? This {item}! [взгляд радость]
+4. And here's the {item}, straight from stone. [взгляд радость]
+5. Check it, I've got a {item} now, like a real pro! [взгляд радость]
+6. Won't believe it, but I've got a {item} now! [взгляд радость]
+7. Meet the {item}! [взгляд радость]
+8. It's a {item}! Made it myself, honest. [взгляд прищур]
+9. Yay, now we've got a {item}! [взгляд радость]
+10. Just so you know, {item} is available. Hit me up! [взгляд прищур]
+11. Cost a ton of stone, but now we've got a {item}! [взгляд обычный]
+12. Who's a good kitty? Me! I've got a {item}! [взгляд радость]
+13. Look what I can do! It's a {item}. [взгляд прищур]
+14. Guess what I've got. Right, a {item}! [взгляд прищур]
+15. Finally got myself a {item}! [взгляд радость]
+16. Just look at this beauty! It's a {item}. [взгляд радость]
+17. Stone came in handy! Now there's a {item}. [взгляд радость]
+18. Well, would you look at that! I've got a {item}! [взгляд удивление]

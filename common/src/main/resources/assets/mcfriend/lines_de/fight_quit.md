@@ -1,0 +1,17 @@
+# Bails on the fight
+взгляд испуг
+1. Wow, da sind noch mehr! [взгляд испуг] [ещё]
+2. So war das nicht abgemacht! [взгляд недовольный] [ещё]
+3. Wo kommt ihr alle her?! [взгляд испуг] [ещё]
+4. Einer gegen einen, hab ich gesagt! [взгляд испуг] [ещё]
+5. Euch alle schaff ich nicht! [взгляд испуг] [ещё]
+6. Das war's, ich kann nicht mehr! [взгляд испуг] [ранен]
+7. Au! Mir reicht's! [взгляд испуг] [ранен]
+8. Das tut weh! Ich bin raus! [взгляд испуг] [ранен]
+9. Noch so einer, und ich bin erledigt! [взгляд испуг] [ранен]
+10. So, mir reicht's. [взгляд недовольный] [ранен]
+11. Nee, das ist zu viel! [взгляд испуг]
+12. Ich hab's mir anders überlegt! [взгляд испуг]
+13. Ein andermal! [взгляд испуг]
+14. Unentschieden! Unentschieden! [взгляд испуг]
+15. Das war eine blöde Idee! [взгляд испуг]

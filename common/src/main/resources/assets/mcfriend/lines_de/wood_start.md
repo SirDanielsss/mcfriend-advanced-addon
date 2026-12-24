@@ -1,0 +1,22 @@
+# Taking on "Get Wood"
+взгляд радость
+голос спокойно
+1. Bin gleich zurück! [взгляд обычный] [тебе]
+2. Bin dran! [взгляд обычный] [тебе]
+3. Ab zum Hacken! [взгляд обычный] [тебе]
+4. Betrachte es als erledigt. [взгляд обычный] [тебе]
+5. Bin schon unterwegs. [взгляд обычный] [тебе]
+6. Brennholz? Kinderspiel. [взгляд обычный] [тебе]
+7. Okay! Bin bald zurück. [взгляд обычный] [тебе]
+8. Verstanden. Ich hack schon. [взгляд обычный] [тебе]
+9. Jawohl! Ich bring extra mit. [взгляд обычный] [тебе]
+10. Gern geschehen! [взгляд обычный] [тебе]
+11. Ich komm, ich komm. [взгляд обычный] [тебе]
+12. Holzfäller Borja meldet sich zum Dienst. [взгляд радость] [тебе]
+13. Eine Pfote hier, eine Pfote da. [взгляд прищур] [тебе]
+14. Na gut, wart auf die Stämme. [взгляд обычный] [тебе]
+15. Wird erledigt. [взгляд прищур] [тебе]
+16. Mi-au-genblick! [взгляд прищур] [тебе]
+17. Kein Problem! [взгляд обычный] [тебе]
+18. Aye aye, ich hack! [взгляд обычный] [тебе]
+19. Bin gleich da. [взгляд обычный] [тебе]

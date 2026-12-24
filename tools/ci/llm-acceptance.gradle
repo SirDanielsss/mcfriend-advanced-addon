@@ -1,0 +1,11 @@
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    project.tasks.register('llmAcceptance', Exec) {
+        dependsOn project.tasks.named('classes')
+        doFirst {
+            commandLine new File(System.getProperty('java.home'), 'bin/java').absolutePath,
+                '--class-path', project.sourceSets.main.runtimeClasspath.asPath,
+                System.getenv('LLM_PROBE') ?: System.getenv('PROBE'), temporaryDir.absolutePath
+        }
+    }
+}

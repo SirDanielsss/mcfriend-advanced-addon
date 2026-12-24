@@ -1,0 +1,21 @@
+# Você mandou ele pra casa, mas ele tá exausto
+взгляд грусть
+голос ворчит
+1. Pra casa... Só que devagar. [взгляд грусть] [тебе]
+2. Indo pra casa. Me arrastando, mas indo. [взгляд грусть] [тебе]
+3. Pra casa? É, uma deitadinha ia bem. [взгляд грусть] [тебе]
+4. Indo pra casa. As patas não obedecem. [взгляд грусть] [тебе]
+5. Tá, casa. Eu chego lá rastejando de algum jeito. [взгляд грусть] [тебе]
+6. Indo pra casa descansar. [взгляд обычный] [голос спокойно] [тебе]
+7. Indo pra casa. Só não me apressa. [взгляд недовольный] [тебе]
+8. Casa... Tenho forças. Acho. [взгляд грусть] [тебе]
+9. Pra casa? Tá. O principal é não dormir no caminho. [взгляд грусть] [тебе]
+10. Certo, casa. Um passo de cada vez. [взгляд обычный] [голос спокойно] [тебе]
+11. Casa. Descanso. Urgente. [взгляд грусть] [тебе]
+12. Devagar e sempre, indo pra casa. [взгляд обычный] [голос спокойно] [тебе]
+13. Indo... pra casa... quietinho. [взгляд грусть] [тебе]
+14. É, casa. Tô acabado mesmo. [взгляд грусть] [тебе]
+15. Casa! Ai... nem tenho forças pra gritar. [взгляд грусть] [тебе]
+16. Indo pra casa. Se eu vir uma cama no caminho, eu capoto. [взгляд грусть] [тебе]
+17. Casa... Se eu achar uma cama no caminho, tiro um cochilo. [взгляд грусть] [тебе]
+18. Indo pra casa. Vou procurar um lugar pra cochilar no caminho. [взгляд обычный] [голос спокойно] [тебе]

@@ -1,0 +1,28 @@
+modLoader = "javafml"
+loaderVersion = "[47,)"
+license = "All-Rights-Reserved"
+issueTrackerURL = "https://example.invalid/mcfriend"
+
+[[mods]]
+modId = "mcfriend"
+version = "${version}"
+displayName = "Боря"
+description = '''
+Друг, который живёт рядом, учится у тебя и растёт вместе с тобой. Бета.
+'''
+logoFile = "assets/mcfriend/icon.png"
+authors = "DoNila"
+
+[[dependencies.mcfriend]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.mcfriend]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1,1.21)"
+ordering = "NONE"
+side = "BOTH"

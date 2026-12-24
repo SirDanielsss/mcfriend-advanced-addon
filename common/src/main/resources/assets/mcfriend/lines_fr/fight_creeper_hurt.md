@@ -1,0 +1,16 @@
+# Le creeper a explosé et Borya a été touché.
+взгляд испуг
+1. Aïe ! Il m'a eu ! [взгляд испуг]
+2. [пауза 1] Aïe aïe, ça fait mal ! [взгляд испуг]
+3. [пауза 1] J'ai pas eu le temps ! [взгляд недовольный]
+4. [пауза 1] J'ai la queue roussie ! [взгляд испуг]
+5. [пауза 1] Ouf, en plein dessus. [взгляд грусть]
+6. Aïe aïe aïe ! [взгляд испуг]
+7. [пауза 1] Mon poil fume ! [взгляд испуг]
+8. [пауза 1] Juste un poil trop lent. [взгляд грусть]
+9. [пауза 1] Super, il m'a roussi. [взгляд недовольный]
+10. [пауза 1] Pff... je suis entier ? Je crois. [взгляд вопрос]
+11. [пауза 1] Ça fait mal, mais je suis vivant. [взгляд грусть]
+12. [пауза 1] Pourquoi c'est si fort ?! [взгляд злость]
+13. [пауза 1] J'aurais dû courir plus vite. [взгляд грусть]
+14. [пауза 1] La prochaine fois, je cours beaucoup plus loin. [взгляд недовольный]

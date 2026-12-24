@@ -1,0 +1,15 @@
+# Oh, sorry!
+взгляд испуг
+1. Oh, Entschuldigung! [взгляд испуг]
+2. Hoppla. Das war ich nicht. [взгляд испуг]
+3. Das war nicht ich, das war der da! [взгляд испуг]
+4. Sorry, hab dich verwechselt! [взгляд испуг]
+5. Okay, okay, nicht sauer werden! [взгляд испуг]
+6. Ich war eigentlich nur auf der Durchreise. [взгляд не испугался]
+7. War nur Spaß! [взгляд испуг]
+8. Hoppla. Du hast mich bemerkt. [взгляд удивление]
+9. Hoppla. Ab jetzt machst du das allein, ja? [взгляд испуг] [тебе]
+10. Nimm ihn zurück! [взгляд испуг] [тебе]
+11. Der gehört dir! Der gehört dir! [взгляд испуг] [тебе]
+12. Sorry, ich bin raus! [взгляд испуг] [тебе]
+13. Der ist hinter mir her! Hilfe! [взгляд испуг] [тебе]

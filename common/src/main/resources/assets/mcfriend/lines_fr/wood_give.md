@@ -1,0 +1,23 @@
+# Il l'a rapporté : tiens, prends.
+взгляд радость
+голос радость
+1. Attrape ! [взгляд радость] [тебе]
+2. Voilà ton arbre ! [взгляд радость] [тебе]
+3. Livré ! [взгляд радость] [тебе]
+4. Attention ! [взгляд радость] [тебе]
+5. Fait. Prends. [взгляд обычный] [тебе]
+6. Tout frais, tout droit de l'arbre. [взгляд радость] [тебе]
+7. Tiens, comme tu l'as demandé. [взгляд обычный] [тебе]
+8. Travail terminé. Prends. [взгляд прищур] [тебе]
+9. Livraison de bûches ! [взгляд радость] [тебе]
+10. Tiens. Des bûches de premier choix. [взгляд обычный] [тебе]
+11. Tiens. De rien. [взгляд прищур] [тебе]
+12. Ton bois est arrivé. [взгляд радость] [тебе]
+13. Fait ! [взгляд радость] [тебе]
+14. Prends-le tant qu'il est frais. [взгляд прищур] [тебе]
+15. Tiens. J'ai eu du mal à le traîner jusqu'ici. [взгляд недовольный] [тебе]
+16. C'est pour toi. [взгляд радость] [тебе]
+17. Tiens, il y en a plein. [взгляд радость] [тебе]
+18. Comme promis ! [взгляд радость] [тебе]
+19. Prends ! [взгляд радость] [тебе]
+20. Fait. Et maintenant, chef ? [взгляд вопрос] [тебе]

@@ -1,0 +1,16 @@
+# Can't run: shield up for the creeper
+взгляд испуг
+1. Schild! Schnell, Schild! [взгляд испуг]
+2. Schild hoch! [взгляд испуг]
+3. Halt bloß durch! [взгляд испуг]
+4. Oh, Mama! [взгляд испуг]
+5. Kann nicht weg! Schild! [взгляд испуг]
+6. Halt durch, Schild! [взгляд настороженный]
+7. Oh-oh-oh, Schild hoch! [взгляд испуг]
+8. Ich versteck mich hinterm Schild! [взгляд испуг]
+9. Gut, ich halte durch! [взгляд настороженный]
+10. Nicht auf mich! [взгляд испуг]
+11. Schild, lass mich nicht im Stich! [взгляд настороженный]
+12. Kein Fluchtweg! [взгляд испуг]
+13. Komm schon, komm schon, Schild! [взгляд настороженный]
+14. Gleich knallt's! [взгляд испуг]

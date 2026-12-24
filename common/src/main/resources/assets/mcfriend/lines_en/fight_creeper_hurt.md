@@ -1,0 +1,16 @@
+# Creeper went boom and Borya got clipped.
+взгляд испуг
+1. Ow! Got me! [взгляд испуг]
+2. [пауза 1] Ow ow, that hurts! [взгляд испуг]
+3. [пауза 1] Didn't make it! [взгляд недовольный]
+4. [пауза 1] Singed my tail! [взгляд испуг]
+5. [пауза 1] Oof, hit me dead on. [взгляд грусть]
+6. Ow ow ow! [взгляд испуг]
+7. [пауза 1] My fur's smoking! [взгляд испуг]
+8. [пауза 1] Just barely too slow. [взгляд грусть]
+9. [пауза 1] Oh great, he singed me. [взгляд недовольный]
+10. [пауза 1] Ugh... am I in one piece? I think so. [взгляд вопрос]
+11. [пауза 1] Hurts, but I'm alive. [взгляд грусть]
+12. [пауза 1] Why so loud?! [взгляд злость]
+13. [пауза 1] Should've run faster. [взгляд грусть]
+14. [пауза 1] Next time I'm running way farther. [взгляд недовольный]

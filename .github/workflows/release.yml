@@ -1,0 +1,447 @@
+name: release
+
+# Релиз на GitHub — ТОЛЬКО с пуша тега vX.Y.Z (или vX.Y.Z-rc.1 и т.п.).
+# Не срабатывает на PR и main.
+#
+# workflow_dispatch есть только для повтора публикации на Modrinth и CurseForge, если
+# какой-то из этих шагов упал после уже вышедшего GitHub-релиза: Gradle не запускается,
+# GitHub-релиз не создаётся и не меняется. Опечатка в теге не создаст
+# пустой immutable-релиз.
+#
+# Порядок из-за immutable releases:
+#   1. сверка тега с version.properties;
+#   2. сборка семи целей с -Pmod_version=<версия тега>;
+#   3. build provenance attestation для всех jar;
+#   4. найти черновик Release Drafter с тем же tag_name или name, иначе создать новый;
+#   5. дописать таблицу SHA-256, загрузить ВСЕ jar, проверить состав;
+#   6. только потом опубликовать;
+#   7. выложить каждый jar на Modrinth отдельной версией. Если секрета
+#      MODRINTH_TOKEN нет — warning и пропуск, GitHub-релиз уже опубликован;
+#   8. после Modrinth выложить те же jar на CurseForge. Если не задан секрет
+#      CURSEFORGE_TOKEN или CURSEFORGE_PROJECT_ID — warning и пропуск.
+# Опубликованный релиз больше не меняем.
+#
+#
+# Для Modrinth и CurseForge не используем сторонний экшен (Kir-Antipov/mc-publish и т.п.):
+# нужен свой разбор version_type / releaseType по суффиксу тега, пропуск дублей
+# и гарантия, что ручной запуск не трогает GitHub-релиз.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Существующий тег (например v1.2.0), если шаг Modrinth или CurseForge упал и его нужно повторить"
+        required: true
+        type: string
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  verify-version:
+    name: verify-version
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      prerelease: ${{ steps.ver.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Тег должен совпасть с version.properties
+        id: ver
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "Ожидался тег vX.Y.Z или vX.Y.Z-rc.1, пришёл: $tag" >&2
+            exit 1
+          fi
+          ver="${tag#v}"
+          if [[ "$ver" == *-* ]]; then
+            pre=true
+          else
+            pre=false
+          fi
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$pre" >> "$GITHUB_OUTPUT"
+          echo "Тег: $tag  версия: $ver  prerelease: $pre"
+
+          base="$(grep -E '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
+          if [ -z "$base" ]; then
+            echo "В version.properties нет mod_version" >&2
+            exit 1
+          fi
+          if [ "$base" != "$ver" ]; then
+            echo "НЕСОВПАДЕНИЕ: version.properties имеет mod_version=$base, тег $tag" >&2
+            echo "Перед тегом выставьте в version.properties ту же версию и влейте в main." >&2
+            exit 1
+          fi
+          echo "ok: version.properties -> $base"
+
+  build:
+    name: ${{ matrix.target }}
+    needs: verify-version
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: fabric-1.21.1
+            dir: loaders/fabric-1.21.1
+            java: "21"
+            asset_suffix: 1.21.1-fabric
+          - target: forge-1.21.1
+            dir: loaders/forge-1.21.1
+            java: "21"
+            asset_suffix: 1.21.1-forge
+          - target: neoforge-1.21.1
+            dir: loaders/neoforge-1.21.1
+            java: "21"
+            asset_suffix: 1.21.1-neoforge
+          - target: forge-1.20.1
+            dir: versions/forge-1.20.1/forge
+            java: "21"
+            asset_suffix: 1.20.1-forge
+          - target: fabric-1.16.5
+            dir: versions/1.16.5/fabric
+            java: "21"
+            asset_suffix: 1.16.5-fabric
+          - target: neoforge-1.20.1
+            dir: versions/forge-1.20.1/forge
+            java: "21"
+            loader: neoforge
+            asset_suffix: 1.20.1-neoforge
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Бит исполнения у gradlew
+        run: chmod +x "${{ matrix.dir }}/gradlew"
+
+      - name: JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: build
+        working-directory: ${{ matrix.dir }}
+        env:
+          VER: ${{ needs.verify-version.outputs.version }}
+          LOADER: ${{ matrix.loader || 'forge' }}
+        run: ./gradlew build --console=plain --no-daemon -Pmod_version="$VER" -Ploader="$LOADER"
+
+      - name: Переименовать jar по схеме docs/RELEASES.md
+        env:
+          VER: ${{ needs.verify-version.outputs.version }}
+          DIR: ${{ matrix.dir }}
+          SUFFIX: ${{ matrix.asset_suffix }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          src="$(find "$DIR/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' \
+            ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' \
+            | sort | head -1)"
+          if [ -z "$src" ]; then
+            echo "Не найден jar в $DIR/build/libs" >&2
+            ls -la "$DIR/build/libs" >&2 || true
+            exit 1
+          fi
+          cp -v "$src" "dist/mcfriend-${VER}-${SUFFIX}.jar"
+
+      - name: jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: dist/*.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  forge-legacy:
+    name: forge-1.16.5
+    needs: verify-version
+    if: github.event_name == 'push'
+    env:
+      VER: ${{ needs.verify-version.outputs.version }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Forge 1.16.5
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if python3 -u versions/1.16.5/tools/forge_pipeline.py \
+              --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$VER" \
+              2>&1 | tee "$RUNNER_TEMP/forge-build.log"; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -Fq 'status code 429' "$RUNNER_TEMP/forge-build.log"; then
+              exit 1
+            fi
+            sleep "$((attempt * 15))"
+          done
+
+          mkdir -p dist
+          cp versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "dist/mcfriend-${VER}-1.16.5-forge.jar"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-forge-1.16.5
+          path: dist/*.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: publish
+    needs: [verify-version, build, forge-legacy]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Скачать все jar
+        uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+
+      - name: Build provenance attestation
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/*.jar
+
+      - name: Черновик, ассеты, затем публикация
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          VER: ${{ needs.verify-version.outputs.version }}
+          PRERELEASE: ${{ needs.verify-version.outputs.prerelease }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          expected=(
+            "mcfriend-${VER}-1.21.1-fabric.jar"
+            "mcfriend-${VER}-1.21.1-forge.jar"
+            "mcfriend-${VER}-1.21.1-neoforge.jar"
+            "mcfriend-${VER}-1.20.1-forge.jar"
+            "mcfriend-${VER}-1.20.1-neoforge.jar"
+            "mcfriend-${VER}-1.16.5-fabric.jar"
+            "mcfriend-${VER}-1.16.5-forge.jar"
+          )
+
+          echo "Ассеты в dist/:"
+          ls -lah dist/
+
+          missing=0
+          for name in "${expected[@]}"; do
+            if [ ! -f "dist/$name" ]; then
+              echo "НЕТ АССЕТА: $name" >&2
+              missing=1
+            fi
+          done
+          if [ "$missing" -ne 0 ]; then
+            echo "Публиковать нечего: не все jar собрались. Черновик не трогаем." >&2
+            exit 1
+          fi
+
+          notes="$(mktemp)"
+          stale_rd=""
+
+          # Текст: существующий релиз/черновик на этот тег, иначе черновик
+          # Release Drafter с тем же tag_name или name, иначе любой черновик
+          # драфтера (на случай, если резолвер угадал другую версию).
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            is_draft="$(gh release view "$TAG" --json isDraft --jq '.isDraft')"
+            if [ "$is_draft" = "true" ]; then
+              echo "Переиспользуем черновик на теге $TAG"
+              gh release view "$TAG" --json body --jq '.body' > "$notes"
+            else
+              echo "Релиз $TAG уже опубликован. Из-за immutable releases ничего не меняем." >&2
+              exit 1
+            fi
+          else
+            rd_tag="$(gh release list --limit 50 --json tagName,name,isDraft \
+              --jq '.[] | select(.isDraft==true and (.tagName==env.TAG or .name==env.TAG)) | .tagName' \
+              | head -1 || true)"
+            if [ -z "$rd_tag" ]; then
+              rd_tag="$(gh release list --limit 50 --json tagName,name,isDraft \
+                --jq '.[] | select(.isDraft==true) | .tagName' \
+                | head -1 || true)"
+              if [ -n "$rd_tag" ] && [ "$rd_tag" != "$TAG" ]; then
+                echo "Черновик Release Drafter на другом теге ($rd_tag), забираем только текст"
+                stale_rd="$rd_tag"
+              fi
+            fi
+            if [ -n "$rd_tag" ]; then
+              echo "Забираем текст у Release Drafter (draft tag=$rd_tag)"
+              gh release view "$rd_tag" --json body --jq '.body' > "$notes"
+            else
+              echo "Черновика Release Drafter нет, пишем запасные заметки"
+              printf 'Build %s.\n' "$TAG" > "$notes"
+            fi
+          fi
+
+          body="$(mktemp)"
+          {
+            cat "$notes"
+            echo
+            echo "## Builds"
+            echo
+            echo "| File | SHA-256 | Size |"
+            echo "|---|---|---|"
+            for name in "${expected[@]}"; do
+              sha="$(sha256sum "dist/$name" | awk '{print toupper($1)}')"
+              bytes="$(wc -c < "dist/$name" | tr -d ' ')"
+              size="$(awk -v b="$bytes" 'BEGIN { printf "%.2f MB", b/1024/1024 }')"
+              printf '| `%s` | `%s` | %s |\n' "$name" "$sha" "$size"
+            done
+            echo
+          } > "$body"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" != "true" ]; then
+              echo "Релиз $TAG не в состоянии draft — загрузку отменяем." >&2
+              exit 1
+            fi
+            gh release edit "$TAG" --draft --title "$TAG" --notes-file "$body"
+          else
+            gh release create "$TAG" \
+              --draft \
+              --title "$TAG" \
+              --notes-file "$body"
+          fi
+
+          if [ "$(gh release view "$TAG" --json isDraft --jq '.isDraft')" != "true" ]; then
+            echo "Релиз $TAG не в состоянии draft — загрузку отменяем." >&2
+            exit 1
+          fi
+
+          for name in "${expected[@]}"; do
+            gh release upload "$TAG" "dist/$name" --clobber
+          done
+
+          meta="$(gh release view "$TAG" --json isDraft,assets)"
+          if [ "$(printf '%s\n' "$meta" | jq -r '.isDraft')" != "true" ]; then
+            echo "Релиз успели опубликовать до конца загрузки. Ассеты больше не трогаем." >&2
+            exit 1
+          fi
+          uploaded="$(printf '%s\n' "$meta" | jq -r '.assets[].name')"
+          echo "В черновике сейчас:"
+          echo "$uploaded"
+
+          still_missing=0
+          count=0
+          for name in "${expected[@]}"; do
+            if ! printf '%s\n' "$uploaded" | grep -Fxq "$name"; then
+              echo "После upload нет: $name" >&2
+              still_missing=1
+            else
+              count=$((count + 1))
+            fi
+          done
+          if [ "$still_missing" -ne 0 ] || [ "$count" -ne "${#expected[@]}" ]; then
+            echo "Ожидалось ${#expected[@]} ассетов, публикацию отменяем, черновик остаётся." >&2
+            exit 1
+          fi
+
+          if [ "$PRERELEASE" = "true" ]; then
+            gh release edit "$TAG" --draft=false --prerelease --title "$TAG"
+          else
+            gh release edit "$TAG" --draft=false --latest --title "$TAG"
+          fi
+          echo "Опубликован $TAG (prerelease=$PRERELEASE). Больше этот релиз не изменяем."
+
+          # Старый черновик драфтера с другим тегом больше не нужен, иначе
+          # он продолжит дописываться. Удаляем только draft, никогда — опубликованный.
+          if [ -n "${stale_rd}" ] && [ "$stale_rd" != "$TAG" ]; then
+            still_draft="$(gh release view "$stale_rd" --json isDraft --jq '.isDraft' || true)"
+            if [ "$still_draft" = "true" ]; then
+              echo "Удаляем оставшийся черновик Release Drafter ($stale_rd)"
+              gh release delete "$stale_rd" --yes
+            fi
+          fi
+
+  # После успешной публикации GitHub-релиза (или по ручному повтору, если
+  # этот шаг раньше упал). Ассеты берутся из уже вышедшего релиза.
+  publish-modrinth:
+    name: publish-modrinth
+    runs-on: ubuntu-latest
+    needs: [publish]
+    if: >-
+      always()
+      && (
+        (github.event_name == 'push' && needs.publish.result == 'success')
+        || github.event_name == 'workflow_dispatch'
+      )
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Публикация на Modrinth
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT_ID: xRYHBcAy
+          TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
+          export TAG
+          tools/publish-modrinth.sh
+
+  # После публикации на Modrinth (или по ручному повтору). Ассеты берутся из уже вышедшего релиза.
+  publish-curseforge:
+    name: publish-curseforge
+    runs-on: ubuntu-latest
+    needs: [publish, publish-modrinth]
+    if: >-
+      always()
+      && (
+        (github.event_name == 'push' && needs.publish.result == 'success' && needs.publish-modrinth.result != 'cancelled')
+        || github.event_name == 'workflow_dispatch'
+      )
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Публикация на CurseForge
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT_ID: ${{ vars.CURSEFORGE_PROJECT_ID || secrets.CURSEFORGE_PROJECT_ID }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +x
+          TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
+          export TAG
+          tools/publish-curseforge.sh

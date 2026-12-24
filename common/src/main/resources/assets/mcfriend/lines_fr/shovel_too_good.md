@@ -1,0 +1,17 @@
+# Cette pelle est trop pour lui
+взгляд вопрос
+1. J'ai pas encore appris celle-là. Tiens, reprends-la. [взгляд вопрос] [тебе]
+2. Comment on creuse avec ça, d'abord ? Tiens-la une seconde. [взгляд вопрос] [тебе]
+3. Je creuse encore avec mes pattes. Tiens. [взгляд обычный] [тебе] [деревянная]
+4. Je sais même pas encore me servir d'une en bois. Tiens. [взгляд грусть] [тебе] [деревянная]
+5. C'est une pelle, ça ? Je croyais que c'était un bâton. Tiens. [взгляд удивление] [тебе] [деревянная]
+6. En pierre ? Plutôt lourde. Reprends-la. [взгляд удивление] [тебе] [каменная]
+7. Avec une en pierre, je me taperais sur la patte. Tiens. [взгляд испуг] [тебе] [каменная]
+8. En fer ? C'est pour les pros. Tiens. [взгляд обычный] [тебе] [железная]
+9. Belle pelle. Dommage que je sois un piètre creuseur. Tiens. [взгляд грусть] [тебе] [железная]
+10. En or ? Ça me paraît mal de creuser la terre avec ça. Tiens. [взгляд прищур] [тебе] [золотая]
+11. Elle brille tellement ! J'ai peur de la rayer. Reprends-la. [взгляд испуг] [тебе] [золотая]
+12. En diamant ? C'est trop tôt pour moi. Tiens. [взгляд удивление] [тебе] [алмазная]
+13. T'es fou ? Le diamant, c'est que pour les trésors. Tiens. [взгляд удивление] [тебе] [алмазная]
+14. Une pelle du Nether ? Elle me fait peur. Tiens. [взгляд испуг] [тебе] [незеритовая]
+15. Seuls les maîtres creusent avec ça. Tiens. [взгляд прищур] [тебе] [незеритовая]

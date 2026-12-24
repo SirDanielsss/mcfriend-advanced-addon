@@ -1,0 +1,188 @@
+plugins {
+    id 'fabric-loom' version '1.9.2'
+    id 'maven-publish'
+}
+
+apply from: '../../gradle/mod-version.gradle'
+group = project.maven_group
+
+def skillScreenAcceptance = providers.gradleProperty('skillScreenAcceptance').isPresent()
+def addressedChatAcceptance = providers.gradleProperty('addressedChatAcceptance').isPresent()
+def worldRemarkAcceptance = providers.gradleProperty('worldRemarkAcceptance').isPresent()
+def emoteAcceptance = providers.gradleProperty('emotecraftAcceptance').isPresent()
+def emoteJars = fileTree('build/emotecraft-acceptance') { include '*.jar' }
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven { url = uri('../../gradle/libs/repo') }
+    mavenCentral()
+    maven { url = 'https://repo.plasmoverse.com/releases' }
+    maven {
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
+}
+
+dependencies {
+    compileOnly 'su.plo.voice.api:server:2.2.1'
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+    implementation 'com.microsoft.onnxruntime:onnxruntime-min:1.22.0'
+    include 'com.microsoft.onnxruntime:onnxruntime-min:1.22.0'
+    if (emoteAcceptance) {
+        modRuntimeOnly emoteJars
+    }
+}
+
+// Multiloader layout: the platform-independent code lives in ../common and is
+// compiled by every loader project. Nothing in common may reference a loader API.
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java', '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java', '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java', '../../modules/simplevoice/modern/java', '../../modules/plasmovoice/modern/java']
+        }
+        java.srcDir '../../modules/adastra/modern/java'
+        java.srcDir '../../modules/emotecraft/modern/java'
+        java.srcDir '../../modules/create/java'
+        java.srcDir '../../modules/combat/modern/java'
+        resources {
+            srcDirs = ['src/main/resources', '../../common/src/main/resources']
+        }
+    }
+}
+
+if (emoteAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/emotecraft/java'
+    loom.runs.named('client') {
+        programArgs '--quickPlayMultiplayer', '127.0.0.1:25569'
+    }
+    loom.runs.named('server') {
+        runDir 'run/emotecraft-server'
+    }
+}
+
+def dynamicTreesAcceptance = providers.gradleProperty('dynamicTreesAcceptance').isPresent()
+if (dynamicTreesAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/dynamic-trees/fabric'
+    tasks.named('remapJar') {
+        destinationDirectory.set(layout.buildDirectory.dir('ci-mods'))
+    }
+}
+
+if (skillScreenAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/fabric-client/java'
+}
+
+if (addressedChatAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/chat/fabric'
+}
+
+if (worldRemarkAcceptance) {
+    sourceSets.main.java.srcDir '../../tools/ci/world-remark/fabric'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'emoteAcceptance', emoteAcceptance
+    inputs.property 'dynamicTreesAcceptance', dynamicTreesAcceptance
+    inputs.property 'skillScreenAcceptance', skillScreenAcceptance
+    inputs.property 'addressedChatAcceptance', addressedChatAcceptance
+    inputs.property 'worldRemarkAcceptance', worldRemarkAcceptance
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand 'version': project.version
+    }
+    if (emoteAcceptance || skillScreenAcceptance) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            if (emoteAcceptance) {
+                metadata.entrypoints.main.add('net.donila.friend.client.EmotecraftServerAcceptance')
+                metadata.entrypoints.client.add('net.donila.friend.client.EmotecraftClientAcceptance')
+            }
+            if (skillScreenAcceptance) {
+                metadata.entrypoints.client.add('net.donila.friend.client.skills.FabricSkillScreenAcceptance')
+            }
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+    if (dynamicTreesAcceptance) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.main.add('net.donila.friend.task.DynamicTreesAcceptance')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+    if (addressedChatAcceptance) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.client.add('net.donila.friend.client.BoryaChatAcceptance')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+    if (worldRemarkAcceptance) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.client.add('net.donila.friend.client.WorldRemarkAcceptance')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+}
+
+jar {
+    from('src/main/resources/LICENSE_mcfriend') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+// The shared sources must stay loader-neutral: they are compiled by every loader project,
+// so a stray Fabric import would make the Forge build fail for no visible reason.
+tasks.register('checkCommonPurity') {
+    group = 'verification'
+    description = 'Fails if anything under common/ references a loader API.'
+    doLast {
+        def offenders = fileTree('../../common/src/main/java') {
+            include '**/*.java'
+        }.findAll { it.getText('UTF-8').contains('net.fabricmc') }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("common/ must not reference the Fabric API:\n" + offenders.collect { it.path }.join('\n'))
+        }
+        println "common/ is loader-neutral (${fileTree('../../common/src/main/java').matching { include '**/*.java' }.files.size()} files)"
+    }
+}
+
+check.dependsOn 'checkCommonPurity'
+
+if (providers.gradleProperty('worldUpgradeClient').isPresent()) {
+    sourceSets.main.java.srcDir '../../tools/ci/world-upgrade/fabric-modern'
+}
+tasks.named('processResources').configure {
+    def worldUpgrade = providers.gradleProperty('worldUpgradeClient').isPresent()
+    inputs.property 'worldUpgradeClient', worldUpgrade
+    if (worldUpgrade) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.client.add('net.donila.friend.client.okno.WorldUpgradeClient')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+}

@@ -1,0 +1,124 @@
+plugins {
+    id 'net.neoforged.moddev' version '2.0.78'
+}
+
+apply from: '../../gradle/mod-version.gradle'
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+neoForge {
+    // 1.21.1 line of NeoForge. NeoForge runs on official (Mojang) names since 20.5,
+    // so there is no reobf step and mixin targets need no refmap.
+    version = project.neoforge_version
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run')
+        }
+        server {
+            server()
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        mcfriend {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+repositories {
+    maven { url = uri('../../gradle/libs/repo') }
+    mavenCentral()
+    maven { url = 'https://repo.plasmoverse.com/releases' }
+    maven {
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
+}
+
+dependencies {
+    compileOnly 'su.plo.voice.api:server:2.2.1'
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
+    implementation 'com.microsoft.onnxruntime:onnxruntime-min:1.22.0'
+    jarJar 'com.microsoft.onnxruntime:onnxruntime-min:1.22.0'
+}
+
+// The shared sources are compiled by every loader project; nothing in them may name a loader.
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java', '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java', '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java', '../../modules/simplevoice/modern/java', '../../modules/plasmovoice/modern/java']
+        }
+        java.srcDir '../../modules/adastra/modern/java'
+        java.srcDir '../../modules/emotecraft/modern/java'
+        java.srcDir '../../modules/create/java'
+        java.srcDir '../../modules/combat/modern/java'
+        resources {
+            srcDirs = ['src/main/resources', '../../common/src/main/resources']
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 21
+}
+
+// NeoForge discovers a development mod by looking for neoforge.mods.toml next to the classes.
+sourceSets.main.output.resourcesDir = layout.buildDirectory.dir('classes/java/main').get().asFile
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand 'version': project.version
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes 'MixinConfigs': 'mcfriend.mixins.json,mcfriend.client.mixins.json',
+                   'Specification-Title': project.archives_base_name,
+                   'Specification-Vendor': 'donila',
+                   'Specification-Version': '1',
+                   'Implementation-Title': project.name,
+                   'Implementation-Version': project.version,
+                   'Implementation-Vendor': 'donila'
+    }
+}
+
+// Same guard as the other loader projects: shared code must stay loader-neutral.
+tasks.register('checkCommonPurity') {
+    def common = layout.projectDirectory.dir('../../common/src/main/java')
+    def offenders = []
+    doLast {
+        def count = 0
+        common.asFile.eachFileRecurse { file ->
+            if (file.isFile() && file.name.endsWith('.java')) {
+                count++
+                def text = file.getText('UTF-8')
+                if (text.contains('net.fabricmc') || text.contains('net.minecraftforge') || text.contains('net.neoforged')) {
+                    offenders << file
+                }
+            }
+        }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("common/ must stay loader-neutral, offending files:\n" + offenders.join('\n'))
+        }
+        println "common/ is loader-neutral (${count} files)"
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn 'checkCommonPurity'
+}

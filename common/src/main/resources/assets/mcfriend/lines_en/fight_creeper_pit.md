@@ -1,0 +1,16 @@
+# Can't run: shield up for the creeper
+взгляд испуг
+1. Shield! Hurry, shield! [взгляд испуг]
+2. Shielding up! [взгляд испуг]
+3. Just hold together! [взгляд испуг]
+4. Oh, mommy! [взгляд испуг]
+5. Can't run! Shield! [взгляд испуг]
+6. Hang in there, shield! [взгляд настороженный]
+7. Oh-oh-oh, shielding up! [взгляд испуг]
+8. Hiding behind the shield! [взгляд испуг]
+9. Alright, holding on! [взгляд настороженный]
+10. Not at me! [взгляд испуг]
+11. Shield, don't fail me! [взгляд настороженный]
+12. Nowhere to run! [взгляд испуг]
+13. Come on, come on, shield! [взгляд настороженный]
+14. It's about to blow! [взгляд испуг]

@@ -1,0 +1,85 @@
+package net.donila.recoveryprobe;
+
+import java.lang.reflect.Method;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import @LOADER@.fml.common.Mod;
+import @LOADER@.fml.event.lifecycle.FMLCommonSetupEvent;
+import @LOADER_BUS@.IEventBus;
+@LEGACY_IMPORT@
+
+@Mod("mcfriend_recovery_test")
+public final class RecoveryProbe {
+    @CONSTRUCTOR@
+
+    private void setup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> {
+            try {
+                Class<?> platform = Class.forName("net.donila.friend.platform.Platform");
+                Object instance = platform.getMethod("get").invoke(null);
+                Object events = platform.getMethod("events").invoke(instance);
+                Class.forName("net.donila.friend.platform.Events").getMethod("serverStarted", Consumer.class)
+                    .invoke(events, (Consumer<Object>) server -> exerciseSkills());
+            } catch (ReflectiveOperationException failure) {
+                throw new IllegalStateException("Could not register the recovery probe", failure);
+            }
+        });
+    }
+
+    private static void exerciseSkills() {
+        try {
+            String mode = System.getenv("MCFRIEND_RECOVERY_TEST_MODE");
+            int expected = Integer.parseInt(System.getenv("MCFRIEND_RECOVERY_TEST_MASK"));
+            Class<?> integration = Class.forName("net.donila.friend.module.recovery.RecoveryModule");
+            Class<?> skills = Class.forName("net.donila.friend.skills.BoryaSkills");
+            Class<?> progress = Class.forName("net.donila.friend.skills.BoryaProgress");
+            Method learned = skills.getMethod("learned", String.class);
+            Method take = progress.getMethod("take2", String.class);
+            Method points = progress.getMethod("points");
+            require((int) integration.getMethod("availability").invoke(null) == expected, "available skills");
+            exerciseWaypoints();
+            require((boolean) learned.invoke(null, "и1"), "old tool skill survived");
+            if ("buy".equals(mode)) {
+                require((int) points.invoke(null) == 2, "old world starts with two unspent points");
+                buy(learned, take, points, "first_aid", (expected & 1) != 0);
+                buy(learned, take, points, "return_items", (expected & 2) != 0);
+            } else {
+                require((boolean) learned.invoke(null, "first_aid") == ((expected & 1) != 0), "first aid persisted");
+                require((boolean) learned.invoke(null, "return_items") == ((expected & 2) != 0), "item recovery persisted");
+                require((int) points.invoke(null) == 2 - Integer.bitCount(expected), "spent points persisted");
+            }
+            System.out.println("CI_RECOVERY_SKILLS_OK " + mode);
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Could not exercise recovery skills", failure);
+        }
+    }
+
+    private static void exerciseWaypoints() throws ReflectiveOperationException {
+        Class<?> pos = Class.forName("net.minecraft.core.BlockPos");
+        var cell = pos.getConstructor(int.class, int.class, int.class);
+        Object origin = cell.newInstance(0, 64, 0);
+        Object target = cell.newInstance(64, 64, 0);
+        Object loadedFooting = cell.newInstance(8, 65, 2);
+        Class<?> task = Class.forName("net.donila.friend.module.recovery.RecoveryTask");
+        Method waypoint = task.getDeclaredMethod("waypoint", pos, pos, Predicate.class);
+        waypoint.setAccessible(true);
+        require(loadedFooting.equals(waypoint.invoke(null, origin, target,
+            (Predicate<Object>) loadedFooting::equals)), "a loaded detour advances toward the unloaded target");
+        require(waypoint.invoke(null, origin, target, (Predicate<Object>) ignored -> false) == null,
+            "wait when there is no safe loaded footing");
+    }
+
+    private static void buy(Method learned, Method take, Method points, String id, boolean available)
+            throws ReflectiveOperationException {
+        int before = (int) points.invoke(null);
+        require(!(boolean) learned.invoke(null, id), "new skill starts locked: " + id);
+        require((boolean) take.invoke(null, id) == available, "purchase respects availability: " + id);
+        require(!(boolean) take.invoke(null, id), "duplicate purchase rejected: " + id);
+        require((boolean) learned.invoke(null, id) == available, "learned flag: " + id);
+        require((int) points.invoke(null) == before - (available ? 1 : 0), "point cost: " + id);
+    }
+
+    private static void require(boolean condition, String check) {
+        if (!condition) throw new IllegalStateException("Recovery skill scenario failed: " + check);
+    }
+}

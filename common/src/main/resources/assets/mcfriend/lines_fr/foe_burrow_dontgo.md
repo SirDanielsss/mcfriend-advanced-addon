@@ -1,0 +1,17 @@
+# Depuis le terrier : ne pars pas
+взгляд грусть
+1. Hé, pars pas ! [взгляд грусть] [тебе]
+2. Tu vas où ? Je suis juste là ! [взгляд грусть] [тебе]
+3. Hé ! Et moi alors ?! [взгляд обида] [тебе]
+4. Reviens ! [взгляд грусть] [тебе]
+5. Attends-moi ! [взгляд испуг] [тебе]
+6. M'abandonne pas ! [взгляд испуг] [тебе]
+7. Tu m'as pas remarqué ?! [взгляд обида] [тебе]
+8. Je suis assis juste là ! [взгляд обида] [тебе]
+9. Quoi, tu m'entends pas ?! [взгляд недовольный] [тебе]
+10. Hé ! Je suis là, en fait ! [взгляд недовольный] [тебе]
+11. Bon, t'es parti... [взгляд грусть] [тебе]
+12. Je le savais... [взгляд обида] [тебе]
+13. Passé juste à côté. Merci. [взгляд обида] [тебе]
+14. Bon. Je sortirai tout seul. Plus tard. [взгляд обида] [тебе]
+15. Il y a quelqu'un ?.. [взгляд грусть] [тебе]

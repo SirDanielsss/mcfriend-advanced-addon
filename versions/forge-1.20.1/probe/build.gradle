@@ -1,0 +1,45 @@
+// Measurement probe: compiles the shared sources against Minecraft 1.20.1 and reports what
+// no longer exists there. It is not a shipping project -- it exists to turn the "1.21 -> 1.20.1
+// delta" from a guess into a list of file:line:error.
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.28'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/modern/java', '../../../modules/boats/modern/java', '../../../modules/dynamictrees/modern/java', '../../../modules/delight/java', '../../../modules/exposure/java', '../../../modules/patpat/modern/java', '../../../modules/handlight/modern/java', '../../../modules/pingwheel/java']
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    // Incremental compilation hides errors in files javac did not recompile -- and the count
+    // is the whole point of this probe, so every run compiles everything.
+    it.options.incremental = false
+    // Keep going: the whole point is the complete error list, not the first failure.
+    it.options.compilerArgs += ['-Xmaxerrs', '2000']
+    it.options.failOnError = false
+}
+
+// Bytecode target of 1.20.1 is Java 17.
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 17
+}

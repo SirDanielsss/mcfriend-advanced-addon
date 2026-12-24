@@ -1,0 +1,21 @@
+# Tu l'as envoyé à la maison, mais il est complètement épuisé
+взгляд грусть
+голос ворчит
+1. À la maison... Mais doucement. [взгляд грусть] [тебе]
+2. Je rentre. Je me traîne à peine, mais j'y vais. [взгляд грусть] [тебе]
+3. À la maison ? Oui, je m'allongerais bien. [взгляд грусть] [тебе]
+4. Je rentre. Mes pattes m'obéissent plus. [взгляд грусть] [тебе]
+5. Bon, à la maison. J'y ramperai d'une façon ou d'une autre. [взгляд грусть] [тебе]
+6. Je rentre me reposer. [взгляд обычный] [голос спокойно] [тебе]
+7. Je rentre. Mais me presse pas. [взгляд недовольный] [тебе]
+8. À la maison... J'ai la force. Sûrement. [взгляд грусть] [тебе]
+9. À la maison ? D'accord. L'important, c'est de pas m'endormir en route. [взгляд грусть] [тебе]
+10. Bon, à la maison. Un pas après l'autre. [взгляд обычный] [голос спокойно] [тебе]
+11. La maison. Du repos. D'urgence. [взгляд грусть] [тебе]
+12. Lentement mais sûrement, je rentre. [взгляд обычный] [голос спокойно] [тебе]
+13. Je rentre... à la maison... tout doucement. [взгляд грусть] [тебе]
+14. Oui, à la maison. Je suis vraiment crevé. [взгляд грусть] [тебе]
+15. La maison ! Oh là... j'ai même pas la force de crier. [взгляд грусть] [тебе]
+16. Je rentre. Si je vois un lit en route, je m'écroule dedans. [взгляд грусть] [тебе]
+17. À la maison... Si je trouve un lit en chemin, je fais une sieste. [взгляд грусть] [тебе]
+18. Je rentre. Je vais repérer un coin pour faire la sieste en route. [взгляд обычный] [голос спокойно] [тебе]

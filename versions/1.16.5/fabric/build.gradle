@@ -1,0 +1,155 @@
+plugins {
+    id 'fabric-loom' version '1.11.8'
+    id 'maven-publish'
+}
+
+apply from: '../../../gradle/mod-version.gradle'
+group = 'net.donila'
+
+base {
+    archivesName = 'mcfriend'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.16.5'
+    mappings 'net.fabricmc:yarn:1.16.5+build.10:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.16.9'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.42.0+1.16'
+    compileOnly 'org.slf4j:slf4j-api:1.7.30'
+}
+
+// Multiloader layout: shared loader-neutral code lives in ../common.
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/legacy/java', '../../../modules/boats/legacy/java', '../../../modules/dynamictrees/legacy/java', '../../../modules/patpat/legacy/java', '../../../modules/handlight/legacy/java']
+        }
+        resources {
+            srcDirs = ['src/main/resources', '../common/src/main/resources']
+        }
+    }
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 16
+    options.compilerArgs += ['-Xmaxerrs', '10000']
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+// #70: реплики (lines/, lines_<код>/) и переводы (lang/) общие с 1.21.1 и лежат в корневом
+// common/src/main/resources. Файл с тем же путём в ../common/src/main/resources перекрывает общий:
+// так версия держит свои отличия (например, ui_en.json на 1.16.5), а копии остального не нужны.
+def sharedResources = file('../../../common/src/main/resources')
+def versionResources = file('../common/src/main/resources')
+processResources {
+    from(sharedResources) {
+        include 'assets/mcfriend/lines/**', 'assets/mcfriend/lines_*/**', 'assets/mcfriend/lang/**'
+        exclude { element -> !element.directory && new File(versionResources, element.relativePath.pathString).exists() }
+    }
+}
+
+// Ключи скина лежат в common/lang-extra и вливаются в общие lang/, не заменяя файл целиком (#70).
+def langExtra = file('../common/lang-extra')
+tasks.named('processResources').configure {
+    inputs.dir(langExtra)
+    doLast {
+        def langDir = new File(sourceSets.main.output.resourcesDir, 'assets/mcfriend/lang')
+        langExtra.eachFileMatch(~/.*\.json/) { extraFile ->
+            def target = new File(langDir, extraFile.name)
+            if (!target.isFile()) {
+                throw new GradleException("lang file missing before skin-key merge: ${target}")
+            }
+            def base = new groovy.json.JsonSlurper().parse(target)
+            def extra = new groovy.json.JsonSlurper().parse(extraFile)
+            base.putAll(extra)
+            target.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(base)) + '\n', 'UTF-8')
+        }
+    }
+}
+
+loom {
+    runs {
+        client { vmArgs('-Xmx2g') }
+        server { vmArgs('-Xmx2g') }
+    }
+}
+
+// Shared sources must stay loader-neutral: a stray Fabric import would break a
+// future Forge/NeoForge build of the same common for no visible reason here.
+tasks.register('checkCommonPurity') {
+    group = 'verification'
+    description = 'Fails if anything under common/ references a loader API.'
+    doLast {
+        def offenders = fileTree('../common/src/main/java') {
+            include '**/*.java'
+        }.filter { f ->
+            f.text.contains('net.fabricmc') || f.text.contains('net.minecraftforge') || f.text.contains('net.neoforged')
+        }
+        if (!offenders.isEmpty()) {
+            throw new GradleException('common/ is not loader-neutral:\n' + offenders.collect { '  ' + it }.join('\n'))
+        }
+    }
+}
+
+tasks.named('build') {
+    dependsOn 'checkCommonPurity'
+}
+configurations {
+    forgeMappingTool
+}
+
+dependencies {
+    forgeMappingTool 'org.ow2.asm:asm-commons:9.9.1'
+}
+
+// Loom resolves the named Minecraft artifact and its compile-time libraries.
+tasks.register('exportForgeInputs') {
+    doLast {
+        def output = file('../forge/build')
+        output.mkdirs()
+        def commonClasspath = sourceSets.main.compileClasspath.files
+        def namedMinecraft = commonClasspath.findAll { jar ->
+            jar.isFile() && jar.name.startsWith('minecraft-') && jar.name.contains('yarn')
+        }
+        if (namedMinecraft.size() != 1) {
+            throw new GradleException("Expected one named Minecraft JAR, found: ${namedMinecraft}")
+        }
+        new File(output, 'named-minecraft.txt').setText(namedMinecraft[0].absolutePath, 'UTF-8')
+        new File(output, 'common-classpath.txt').setText(commonClasspath*.absolutePath.join('\n'), 'UTF-8')
+        new File(output, 'mapping-classpath.txt').setText(configurations.forgeMappingTool.files*.absolutePath.join('\n'), 'UTF-8')
+    }
+}
+
+if (providers.gradleProperty('worldUpgradeClient').isPresent()) {
+    sourceSets.main.java.srcDir '../../../tools/ci/world-upgrade/fabric-legacy'
+}
+tasks.named('processResources').configure {
+    def worldUpgrade = providers.gradleProperty('worldUpgradeClient').isPresent()
+    inputs.property 'worldUpgradeClient', worldUpgrade
+    if (worldUpgrade) {
+        doLast {
+            def metadataFile = new File(destinationDir, 'fabric.mod.json')
+            def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+            metadata.entrypoints.client.add('net.donila.friend.client.okno.WorldUpgradeClient')
+            metadataFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)), 'UTF-8')
+        }
+    }
+}

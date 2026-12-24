@@ -1,0 +1,17 @@
+# Escolta: a casa é perto, daqui eu vou sozinho
+взгляд радость
+1. Valeu pela companhia! Daqui eu me viro. [тебе]
+2. Daqui eu vou sozinho, já tô praticamente em casa! Valeu! [тебе]
+3. A casa é perto! Valeu, o resto eu vou correndo. [тебе]
+4. Você me trouxe quase até lá, agora tô bem! [тебе]
+5. Valeu pela companhia! Daqui eu disparo. [тебе]
+6. Certo, daqui eu me viro! Valeu! [тебе]
+7. Daqui eu vou correndo, não precisa me levar mais. Valeu! [тебе]
+8. Com você não deu medo! Daqui eu me viro. [тебе]
+9. Quase lá! Valeu, fui. [тебе]
+10. Valeu! Daqui eu me viro, boa noite! [тебе]
+11. Você é demais! A casa é perto, tô bem. [тебе]
+12. Valeu por não me largar! Daqui eu me viro. [тебе]
+13. A casa é perto! Valeu por andar comigo. [тебе]
+14. Daqui eu me viro, valeu! Você é dos bons. [тебе]
+15. Valeu! Daqui não dá medo. [тебе]

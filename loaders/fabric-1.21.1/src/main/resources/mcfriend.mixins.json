@@ -1,0 +1,36 @@
+{
+	"required": true,
+	"plugin": "net.donila.friend.module.OptionalMixins",
+	"package": "net.donila.friend.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"ExampleMixin",
+		"SplashPotionReaction",
+		"CloudPotionReaction",
+		"LookAtPlayerGoalAccess",
+		"MobHearsBorya",
+		"BlockItemPlacing",
+		"FireworkGameEvent",
+		"ChunkBlockChange",
+		"SecurityCraftBreakGuard",
+		"BiomeForced",
+		"SkipNightWithBorya",
+		"MobTargetsBorya",
+		"TargetGoalSwitch",
+		"MobVoice",
+		"SynchedEntityDataAccess",
+		"FallingBlockAccess",
+		"HangingAccess",
+		"OrbAccess",
+		"ItemAgeAccess",
+		"ServerLevelToWindow",
+		"SpawnNearBorya",
+		"DespawnNearBorya"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

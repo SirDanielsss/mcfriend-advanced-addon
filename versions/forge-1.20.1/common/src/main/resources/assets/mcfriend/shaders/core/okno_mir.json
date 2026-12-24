@@ -1,0 +1,32 @@
+{
+    "vertex": "mcfriend:okno_mir",
+    "fragment": "mcfriend:okno_mir",
+    "samplers": [
+        { "name": "Sampler0" },
+        { "name": "MaskSampler" }
+    ],
+    "uniforms": [
+        { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "ChunkOffset", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "ColorModulator", "type": "float", "count": 4, "values": [ 1.0, 1.0, 1.0, 1.0 ] },
+        { "name": "SkyFactor", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "SkyTint", "type": "float", "count": 3, "values": [ 1.0, 1.0, 1.0 ] },
+        { "name": "Gamma", "type": "float", "count": 1, "values": [ 1.0 ] },
+        { "name": "Lift", "type": "float", "count": 1, "values": [ 0.25 ] },
+        { "name": "AlphaCut", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "CutTo", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "CutRadius", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "CutEnd", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "CutFeet", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "Mode", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "MaskSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
+        { "name": "CapTint", "type": "float", "count": 4, "values": [ 0.07, 0.06, 0.055, 1.0 ] },
+        { "name": "FogCenter", "type": "float", "count": 3, "values": [ 0.0, 0.0, 0.0 ] },
+        { "name": "FogFrom", "type": "float", "count": 1, "values": [ 9.0 ] },
+        { "name": "FogTo", "type": "float", "count": 1, "values": [ 15.0 ] },
+        { "name": "FogTint", "type": "float", "count": 4, "values": [ 0.0, 0.0, 0.0, 1.0 ] },
+        { "name": "WaterFrom", "type": "float", "count": 1, "values": [ 0.0 ] },
+        { "name": "WaterTo", "type": "float", "count": 1, "values": [ 0.0 ] }
+    ]
+}

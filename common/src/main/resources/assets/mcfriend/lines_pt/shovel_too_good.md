@@ -1,0 +1,17 @@
+# Essa pá é demais pra mim
+взгляд вопрос
+1. Isso eu ainda não aprendi. Toma, pega de volta. [взгляд вопрос] [тебе]
+2. Como é que se cava com isso? Segura um segundo. [взгляд вопрос] [тебе]
+3. Eu ainda cavo com as patas. Toma. [взгляд обычный] [тебе] [деревянная]
+4. Nem uma de madeira eu sei usar ainda. Toma. [взгляд грусть] [тебе] [деревянная]
+5. Isso é uma pá? Achei que era um graveto. Toma. [взгляд удивление] [тебе] [деревянная]
+6. De pedra? Meio pesada. Pega de volta. [взгляд удивление] [тебе] [каменная]
+7. Com uma de pedra eu acertava minha própria pata. Toma. [взгляд испуг] [тебе] [каменная]
+8. De ferro? Isso é pra profissional. Toma. [взгляд обычный] [тебе] [железная]
+9. Bela pá. Pena que eu sou péssimo cavando. Toma. [взгляд грусть] [тебе] [железная]
+10. De ouro? Parece errado cavar terra com isso. Toma. [взгляд прищур] [тебе] [золотая]
+11. Brilha tanto! Tenho medo de arranhar. Pega de volta. [взгляд испуг] [тебе] [золотая]
+12. De diamante? Cedo demais pra eu usar isso. Toma. [взгляд удивление] [тебе] [алмазная]
+13. Tá doido? Diamante é só pra tesouro. Toma. [взгляд удивление] [тебе] [алмазная]
+14. Uma pá do Nether? Me dá medo. Toma. [взгляд испуг] [тебе] [незеритовая]
+15. Só mestre cava com isso. Toma. [взгляд прищур] [тебе] [незеритовая]

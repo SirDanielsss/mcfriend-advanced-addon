@@ -1,0 +1,16 @@
+# Creeper's hissing: hit and hop back!
+взгляд испуг
+1. Oh no no no! [взгляд испуг]
+2. Hit and run! [взгляд прищур]
+3. It's hissing! Back off! [взгляд испуг]
+4. Take that! And run! [взгляд злость]
+5. Too slow! [взгляд прищур]
+6. Bop! And back! [взгляд прищур]
+7. Don't hiss at me! [взгляд злость]
+8. Just don't blow up! [взгляд испуг]
+9. Right, backing off! [взгляд настороженный]
+10. Catch! I'm out! [взгляд прищур]
+11. Hiss? Hiss yourself! [взгляд злость]
+12. Bounce! [взгляд настороженный]
+13. Blow up without me! [взгляд прищур]
+14. Ow, hot! [взгляд испуг]

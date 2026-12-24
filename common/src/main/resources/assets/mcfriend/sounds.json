@@ -1,0 +1,17 @@
+{
+  "calm1": { "subtitle": "mcfriend.subtitle.calm", "sounds": [ "mcfriend:calm1" ] },
+  "calm2": { "subtitle": "mcfriend.subtitle.calm", "sounds": [ "mcfriend:calm2" ] },
+  "calm3": { "subtitle": "mcfriend.subtitle.calm", "sounds": [ "mcfriend:calm3" ] },
+  "calm4": { "subtitle": "mcfriend.subtitle.calm", "sounds": [ "mcfriend:calm4" ] },
+  "calm5": { "subtitle": "mcfriend.subtitle.calm", "sounds": [ "mcfriend:calm5" ] },
+  "calm6": { "subtitle": "mcfriend.subtitle.calm", "sounds": [ "mcfriend:calm6" ] },
+  "mad1": { "subtitle": "mcfriend.subtitle.mad", "sounds": [ "mcfriend:mad1" ] },
+  "mad2": { "subtitle": "mcfriend.subtitle.mad", "sounds": [ "mcfriend:mad2" ] },
+  "mad3": { "subtitle": "mcfriend.subtitle.mad", "sounds": [ "mcfriend:mad3" ] },
+  "mad4": { "subtitle": "mcfriend.subtitle.mad", "sounds": [ "mcfriend:mad4" ] },
+  "mad5": { "subtitle": "mcfriend.subtitle.mad", "sounds": [ "mcfriend:mad5" ] },
+  "skills.purr": { "sounds": [ "mcfriend:skills/purr1", "mcfriend:skills/purr2" ] },
+  "skills.amethyst": { "sounds": [ "minecraft:block/amethyst_cluster/break1", "minecraft:block/amethyst_cluster/break2" ] },
+  "skills.riser": { "sounds": [ "mcfriend:skills/riser_spawner" ] },
+  "skills.stone_hit": { "sounds": [ "minecraft:step/stone1", "minecraft:step/stone2", "minecraft:step/stone3" ] }
+}

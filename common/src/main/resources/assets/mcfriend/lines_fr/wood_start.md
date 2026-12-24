@@ -1,0 +1,22 @@
+# Il accepte « Va chercher du bois »
+взгляд радость
+голос спокойно
+1. Je reviens tout de suite ! [взгляд обычный] [тебе]
+2. Je m'en occupe ! [взгляд обычный] [тебе]
+3. Je pars couper ! [взгляд обычный] [тебе]
+4. Considère que c'est fait. [взгляд обычный] [тебе]
+5. Je suis déjà en route. [взгляд обычный] [тебе]
+6. Du bois ? Fastoche. [взгляд обычный] [тебе]
+7. D'accord ! Je reviens vite. [взгляд обычный] [тебе]
+8. Compris. Je coupe. [взгляд обычный] [тебе]
+9. Ouais ! J'en rapporte en plus. [взгляд обычный] [тебе]
+10. Avec plaisir ! [взгляд обычный] [тебе]
+11. J'arrive, j'arrive. [взгляд обычный] [тебе]
+12. Le bûcheron Borya au rapport. [взгляд радость] [тебе]
+13. Une patte ici, une patte là. [взгляд прищур] [тебе]
+14. Bon, attends les bûches. [взгляд обычный] [тебе]
+15. Je m'en charge. [взгляд прищур] [тебе]
+16. Un miaou-ment ! [взгляд прищур] [тебе]
+17. Pas de problème ! [взгляд обычный] [тебе]
+18. À vos ordres, je coupe ! [взгляд обычный] [тебе]
+19. J'y suis dans une seconde. [взгляд обычный] [тебе]

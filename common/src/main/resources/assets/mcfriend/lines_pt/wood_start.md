@@ -1,0 +1,22 @@
+# Aceitando “Pega madeira”
+взгляд радость
+голос спокойно
+1. Volto já! [взгляд обычный] [тебе]
+2. Deixa comigo! [взгляд обычный] [тебе]
+3. Fui cortar! [взгляд обычный] [тебе]
+4. Considera feito. [взгляд обычный] [тебе]
+5. Já tô a caminho. [взгляд обычный] [тебе]
+6. Lenha? Moleza. [взгляд обычный] [тебе]
+7. Beleza! Volto logo. [взгляд обычный] [тебе]
+8. Entendido. Cortando agora. [взгляд обычный] [тебе]
+9. Isso! Trago a mais. [взгляд обычный] [тебе]
+10. Com prazer! [взгляд обычный] [тебе]
+11. Tô indo, tô indo. [взгляд обычный] [тебе]
+12. Lenhador Borya se apresentando pro serviço. [взгляд радость] [тебе]
+13. Uma pata aqui, uma pata ali. [взгляд прищур] [тебе]
+14. Tá, espera os troncos. [взгляд обычный] [тебе]
+15. Resolvendo. [взгляд прищур] [тебе]
+16. Miau-mentinho! [взгляд прищур] [тебе]
+17. Sem problema! [взгляд обычный] [тебе]
+18. Sim, senhor, cortando! [взгляд обычный] [тебе]
+19. Já tô lá. [взгляд обычный] [тебе]

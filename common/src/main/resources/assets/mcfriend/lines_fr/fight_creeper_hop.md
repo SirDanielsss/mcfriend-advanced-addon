@@ -1,0 +1,16 @@
+# Le creeper siffle : frappe et recule d'un bond !
+взгляд испуг
+1. Oh non non non ! [взгляд испуг]
+2. Je frappe et je file ! [взгляд прищур]
+3. Il siffle ! Recule ! [взгляд испуг]
+4. Prends ça ! Et cours ! [взгляд злость]
+5. Trop lent ! [взгляд прищур]
+6. Paf ! Et en arrière ! [взгляд прищур]
+7. Me siffle pas dessus ! [взгляд злость]
+8. Surtout, n'explose pas ! [взгляд испуг]
+9. Bon, je recule ! [взгляд настороженный]
+10. Attrape ! Je me tire ! [взгляд прищур]
+11. Tu siffles ? Siffle toi-même ! [взгляд злость]
+12. Hop ! [взгляд настороженный]
+13. Explose sans moi ! [взгляд прищур]
+14. Aïe, ça brûle ! [взгляд испуг]

@@ -1,0 +1,16 @@
+# Não dá pra fugir: escudo contra o creeper
+взгляд испуг
+1. Escudo! Rápido, escudo! [взгляд испуг]
+2. Levantando o escudo! [взгляд испуг]
+3. Só aguenta firme! [взгляд испуг]
+4. Ai, mãezinha! [взгляд испуг]
+5. Não dá pra fugir! Escudo! [взгляд испуг]
+6. Aguenta, escudo! [взгляд настороженный]
+7. Ai-ai-ai, levantando o escudo! [взгляд испуг]
+8. Me escondendo atrás do escudo! [взгляд испуг]
+9. Certo, segurando! [взгляд настороженный]
+10. Em mim não! [взгляд испуг]
+11. Escudo, não me deixa na mão! [взгляд настороженный]
+12. Não tem pra onde correr! [взгляд испуг]
+13. Vai, vai, escudo! [взгляд настороженный]
+14. Ele vai explodir! [взгляд испуг]

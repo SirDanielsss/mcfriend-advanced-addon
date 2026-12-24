@@ -1,0 +1,16 @@
+# Le creeper a explosé, Borya va bien
+взгляд радость
+1. [пауза 1] Ouf, c'était moins une ! [взгляд радость]
+2. [пауза 1] Je suis vivant ! Je suis vivant ! [взгляд радость]
+3. [пауза 1] De justesse ! [взгляд удивление]
+4. [пауза 1] Ça, c'est un boum ! [взгляд удивление]
+5. [пауза 1] Heureusement que je me suis sauvé. [взгляд обычный]
+6. [пауза 1] On ne refait pas ça. [взгляд недовольный]
+7. [пауза 1] J'ai même pas eu peur. Presque. [взгляд не испугался]
+8. [пауза 1] Mon cœur est tombé dans mes pattes. [взгляд испуг]
+9. [пауза 1] C'était juste. [взгляд настороженный]
+10. [пауза 1] Il m'a pas eu ! [взгляд прищур]
+11. [пауза 1] Oh, il est où le creeper ? Ah, laisse tomber. [взгляд вопрос]
+12. [пауза 1] Le poil est intact. La queue est toujours là. [взгляд радость]
+13. [пауза 1] Et le creeper a disparu. [взгляд обычный]
+14. [пауза 1] Je me suis sauvé juste à temps ! [взгляд радость]

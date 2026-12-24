@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Вопрос по моду
+    url: https://github.com/Sollarix-Software/mcfriend-advanced/discussions/categories/q-a
+    about: Как что-то сделать, как работает Боря — спросите в Q&A.
+  - name: Уязвимость
+    url: https://github.com/Sollarix-Software/mcfriend-advanced/security/advisories/new
+    about: Сообщайте приватно, не в Issues.

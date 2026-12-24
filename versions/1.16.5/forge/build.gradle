@@ -1,0 +1,89 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[5.1,5.2)'
+}
+
+apply from: '../../../gradle/mod-version.gradle'
+group = 'net.donila'
+archivesBaseName = 'mcfriend-forge'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+    }
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.16.5'
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            mods {
+                mcfriend {
+                    source sourceSets.main
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run-server')
+            args '--nogui'
+            mods {
+                mcfriend {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.16.5-36.2.39'
+
+    // Shared, loader-neutral code compiled once for Java 8 and remapped
+    // yarn -> MCP (what ForgeGradle 1.16.5 compiles against) by tools/MappingTool.java.
+    compileOnly files('build/common-mcp.jar')
+    annotationProcessor 'org.spongepowered:mixin:0.8.2:processor'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-Xmaxerrs', '10000']
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand 'version': project.version
+    }
+}
+
+// The shared classes ship inside the mod jar.
+jar {
+    from(zipTree('build/common-mcp.jar')) {
+        // The shared mixin configs are written for the Fabric build (Java 16); on
+        // Forge 1.16.5 they must run on Java 8. The selectors themselves already
+        // carry SRG names, so no refmap is needed here.
+        filesMatching(['mcfriend.mixins.json', 'mcfriend-client.mixins.json']) {
+            filter { line ->
+                line.replace('"JAVA_16"', '"JAVA_8"')
+                    .replace('"required": true,', '"required": true,\n\t"minVersion": "0.8",')
+            }
+        }
+        // Amethyst sounds arrived in 1.17; 1.16.5 uses glass break instead.
+        filesMatching(['assets/mcfriend/sounds.json']) {
+            filter { line ->
+                line.replace('minecraft:block/amethyst_cluster/break1', 'minecraft:block/glass/break1')
+                    .replace('minecraft:block/amethyst_cluster/break2', 'minecraft:block/glass/break2')
+            }
+        }
+    }
+    manifest {
+        attributes 'MixinConfigs': 'mcfriend.mixins.json,mcfriend-client.mixins.json'
+    }
+    // Forge reads the mod jar as a resource pack.
+    from('pack.mcmeta')
+}

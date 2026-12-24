@@ -1,0 +1,16 @@
+# Impossible de fuir : bouclier levé face au creeper
+взгляд испуг
+1. Bouclier ! Vite, le bouclier ! [взгляд испуг]
+2. Bouclier levé ! [взгляд испуг]
+3. Tiens bon ! [взгляд испуг]
+4. Oh, maman ! [взгляд испуг]
+5. Je peux pas fuir ! Bouclier ! [взгляд испуг]
+6. Tiens le coup, bouclier ! [взгляд настороженный]
+7. Oh-oh-oh, bouclier levé ! [взгляд испуг]
+8. Je me cache derrière le bouclier ! [взгляд испуг]
+9. Bon, je tiens ! [взгляд настороженный]
+10. Pas sur moi ! [взгляд испуг]
+11. Bouclier, ne me lâche pas ! [взгляд настороженный]
+12. Nulle part où fuir ! [взгляд испуг]
+13. Allez, allez, bouclier ! [взгляд настороженный]
+14. Il va exploser ! [взгляд испуг]

@@ -1,0 +1,65 @@
+name: Баг
+description: Что-то работает не так или игра падает
+title: "[Баг] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо, что сообщаете! Сначала проверьте, что у вас последний релиз и такого Issue ещё нет.
+  - type: dropdown
+    id: target
+    attributes:
+      label: Версия и загрузчик
+      options:
+        - 1.21.1 Fabric
+        - 1.21.1 Forge
+        - 1.21.1 NeoForge
+        - 1.20.1 Forge
+        - 1.16.5 Fabric
+        - 1.16.5 Forge
+    validations:
+      required: true
+  - type: input
+    id: mod_version
+    attributes:
+      label: Версия мода
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: side
+    attributes:
+      label: Где
+      options:
+        - Одиночная игра
+        - Сервер
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Что произошло
+      description: И что вы ожидали вместо этого.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить
+      placeholder: |
+        1. Призвать Борю
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Лог или краш-репорт
+      description: "`logs/latest.log` или файл из `crash-reports/`. Можно ссылкой на mclo.gs."
+      render: shell
+  - type: textarea
+    id: mods
+    attributes:
+      label: Другие моды
+      description: Список или хотя бы крупные (оптимизация, шейдеры, другие компаньоны).

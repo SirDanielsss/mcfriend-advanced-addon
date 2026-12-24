@@ -1,0 +1,17 @@
+# Da toca: não vai embora
+взгляд грусть
+1. Ei, não vai embora! [взгляд грусть] [тебе]
+2. Aonde você vai? Eu tô bem aqui! [взгляд грусть] [тебе]
+3. Ei! E eu?! [взгляд обида] [тебе]
+4. Volta! [взгляд грусть] [тебе]
+5. Me espera! [взгляд испуг] [тебе]
+6. Não me abandona! [взгляд испуг] [тебе]
+7. Você não me viu?! [взгляд обида] [тебе]
+8. Eu tô sentado bem aqui! [взгляд обида] [тебе]
+9. O quê, não tá me ouvindo?! [взгляд недовольный] [тебе]
+10. Ei! Eu tô aqui, sabia?! [взгляд недовольный] [тебе]
+11. Pois é, foi embora... [взгляд грусть] [тебе]
+12. Eu sabia... [взгляд обида] [тебе]
+13. Passou direto. Valeu. [взгляд обида] [тебе]
+14. Tá. Eu saio sozinho. Depois. [взгляд обида] [тебе]
+15. Tem alguém aí?.. [взгляд грусть] [тебе]

@@ -1,0 +1,17 @@
+# Desiste da luta
+взгляд испуг
+1. Uau, tem mais deles! [взгляд испуг] [ещё]
+2. Não foi isso que a gente combinou! [взгляд недовольный] [ещё]
+3. De onde vocês tão saindo?! [взгляд испуг] [ещё]
+4. Um contra um, eu disse! [взгляд испуг] [ещё]
+5. Não dou conta de todos vocês! [взгляд испуг] [ещё]
+6. Pronto, não aguento mais! [взгляд испуг] [ранен]
+7. Ai! Pra mim chega! [взгляд испуг] [ранен]
+8. Isso dói! Tô fora! [взгляд испуг] [ранен]
+9. Mais uma dessas e eu tô acabado! [взгляд испуг] [ранен]
+10. Certo, pra mim chega. [взгляд недовольный] [ранен]
+11. Não, isso é demais! [взгляд испуг]
+12. Mudei de ideia! [взгляд испуг]
+13. Fica pra outra vez! [взгляд испуг]
+14. Empate! Empate! [взгляд испуг]
+15. Isso foi uma péssima ideia! [взгляд испуг]

@@ -1,0 +1,17 @@
+# Escort: home's nearby, I'm good from here
+взгляд радость
+1. Thanks for the walk! I'll take it from here. [тебе]
+2. I'm good from here, practically home! Thanks! [тебе]
+3. Home's close! Thanks, I'll sprint the rest. [тебе]
+4. You got me most of the way, I'm good now! [тебе]
+5. Thanks for the company! I'm bolting from here. [тебе]
+6. Alright, I got it from here! Thanks! [тебе]
+7. I'll run from here, no need to walk me further. Thanks! [тебе]
+8. Wasn't scary with you! I'm good from here. [тебе]
+9. Almost there! Thanks, I'm off. [тебе]
+10. Thanks! I'm good from here, night! [тебе]
+11. You're the best! Home's close, I'm good. [тебе]
+12. Thanks for not ditching me! I'm good from here. [тебе]
+13. Home's close! Thanks for walking with me. [тебе]
+14. I'm good from here, thanks! You're a real one. [тебе]
+15. Thanks! Not scary from here. [тебе]

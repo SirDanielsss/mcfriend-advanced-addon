@@ -1,0 +1,15 @@
+# Oh, pardon !
+взгляд испуг
+1. Oh, pardon ! [взгляд испуг]
+2. Oups. C'était pas moi. [взгляд испуг]
+3. C'est pas moi, c'est lui ! [взгляд испуг]
+4. Pardon, je t'ai pris pour quelqu'un d'autre ! [взгляд испуг]
+5. D'accord, d'accord, te fâche pas ! [взгляд испуг]
+6. Je passais juste par là, en fait. [взгляд не испугался]
+7. Je rigolais ! [взгляд испуг]
+8. Oups. Tu m'as remarqué. [взгляд удивление]
+9. Oups. Tu te débrouilles tout seul maintenant, d'accord ? [взгляд испуг] [тебе]
+10. Reprends-le ! [взгляд испуг] [тебе]
+11. Il est à toi ! Il est à toi ! [взгляд испуг] [тебе]
+12. Désolé, je me tire ! [взгляд испуг] [тебе]
+13. Il me court après ! À l'aide ! [взгляд испуг] [тебе]

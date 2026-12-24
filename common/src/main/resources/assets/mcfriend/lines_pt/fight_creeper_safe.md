@@ -1,0 +1,16 @@
+# O creeper explodiu, o Borya tá inteiro
+взгляд радость
+1. [пауза 1] Ufa, essa foi por pouco! [взгляд радость]
+2. [пауза 1] Tô vivo! Tô vivo! [взгляд радость]
+3. [пауза 1] Escapei por um triz! [взгляд удивление]
+4. [пауза 1] Isso sim é uma explosão! [взгляд удивление]
+5. [пауза 1] Ainda bem que eu corri. [взгляд обычный]
+6. [пауза 1] Vamos não repetir isso. [взгляд недовольный]
+7. [пауза 1] Eu nem fiquei com medo. Quase. [взгляд не испугался]
+8. [пауза 1] Meu coração foi parar nas patas. [взгляд испуг]
+9. [пауза 1] Foi por pouco. [взгляд настороженный]
+10. [пауза 1] Não me pegou! [взгляд прищур]
+11. [пауза 1] Ué, cadê o creeper? Ah, deixa pra lá. [взгляд вопрос]
+12. [пауза 1] Pelo inteiro. Rabo ainda no lugar. [взгляд радость]
+13. [пауза 1] E o creeper sumiu. [взгляд обычный]
+14. [пауза 1] Corri bem na hora! [взгляд радость]

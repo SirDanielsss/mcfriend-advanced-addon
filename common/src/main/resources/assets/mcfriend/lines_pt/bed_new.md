@@ -1,0 +1,23 @@
+# A cama agora é dele
+взгляд радость
+голос спокойно
+1. Minha? Minha mesmo? Valeu! [колесом]
+2. Uma cama só minha! Isso eu entendo. [колесом]
+3. Eba, ganhei uma cama! [колесом]
+4. Boa. Vou ficar com ela. [колесом]
+5. Vou dormir aqui. Toda noite. [колесом]
+6. Finalmente, meu cantinho. [колесом]
+7. Macia? Vou testar de noite. [колесом]
+8. Valeu. Não dou pra ninguém. Bom, talvez pra você. [тебе] [колесом]
+9. Entendi. Essa é minha cama. [колесом]
+10. Ter cama própria é quase ter uma casa. [колесом]
+11. Opa, uma segunda cama. É pra mim? [сам]
+12. Cama pra mim? Eu imaginei. [сам]
+13. Você colocou uma cama. Vou ficar com ela. [тебе] [сам]
+14. Duas camas - uma sua, uma minha. Justo. [тебе] [сам]
+15. Essa é minha, né? É. Eu decidi. [сам]
+16. Cama nova! Pedi primeiro, é minha! [сам]
+17. Sabia que você não ia me esquecer. [тебе] [сам]
+18. Lugar bom. Vou dormir aqui. [сам]
+19. Valeu pela cama. Eu percebi. [тебе] [сам]
+20. Agora tenho onde dormir. [сам]

@@ -1,0 +1,21 @@
+# Il a fabriqué un objet en pierre
+взгляд радость
+голос радость
+1. Regarde, regarde ! Voilà : {item} ! [взгляд радость]
+2. Qui a ça : {item} ? Moi ! [взгляд радость]
+3. Tu sais ce que j'ai fait ? Ça : {item} ! [взгляд радость]
+4. Et voilà : {item}, tout droit sorti de la pierre. [взгляд радость]
+5. Regarde, maintenant j'ai ça : {item}, comme un vrai pro ! [взгляд радость]
+6. Tu vas pas le croire, mais maintenant j'ai ça : {item} ! [взгляд радость]
+7. Je te présente : {item} ! [взгляд радость]
+8. Voilà : {item} ! Fait moi-même, promis. [взгляд прищур]
+9. Ouais, maintenant on a ça : {item} ! [взгляд радость]
+10. Pour info, c'est disponible : {item}. Fais-moi signe ! [взгляд прищур]
+11. Ça a coûté une tonne de pierre, mais maintenant on a ça : {item} ! [взгляд обычный]
+12. Qui est un bon minou ? Moi ! J'ai ça : {item} ! [взгляд радость]
+13. Regarde ce que je sais faire ! Voilà : {item}. [взгляд прищур]
+14. Devine ce que j'ai. Exactement : {item} ! [взгляд прищур]
+15. Enfin, je me suis fait ça : {item} ! [взгляд радость]
+16. Regarde-moi cette beauté ! Voilà : {item}. [взгляд радость]
+17. La pierre a bien servi ! Maintenant, il y a ça : {item}. [взгляд радость]
+18. Eh bien, regarde-moi ça ! J'ai ça : {item} ! [взгляд удивление]

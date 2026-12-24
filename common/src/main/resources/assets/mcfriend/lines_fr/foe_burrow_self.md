@@ -1,0 +1,17 @@
+# Depuis le terrier : la maison est proche, il court tout seul
+взгляд радость
+1. Merci d'être venu ! Je rentre, c'est pas loin. [тебе]
+2. La maison est pas loin, j'y arriverai tout seul ! [тебе]
+3. Je rentre ! Pas besoin de me raccompagner, je trouverai le chemin. [тебе]
+4. Ouf, je suis sorti ! Je cours à la maison. [тебе]
+5. T'es venu me chercher ! Merci, je me débrouille à partir d'ici. [тебе]
+6. Je rentre, tant que c'est calme ! [тебе]
+7. Tant que les vilains sont partis, je file à la maison ! [тебе]
+8. Merci ! Je peux rentrer tout seul. [тебе]
+9. C'est tout près, me raccompagne pas ! [тебе]
+10. Bon, je cours à la maison ! Fais attention à toi aussi. [тебе]
+11. Merci de m'avoir trouvé ! Je rentre. [тебе]
+12. Assez traîné dans le terrier, je rentre ! [тебе]
+13. Je cours à la maison ! Merci d'être venu ! [тебе]
+14. T'inquiète, la maison est pas loin. [тебе]
+15. Je rentre ! Et toi non plus, traîne pas trop. [тебе]

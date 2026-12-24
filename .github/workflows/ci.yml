@@ -1,0 +1,248 @@
+name: ci
+
+# Быстрый контур на каждый пуш и PR в main: проверки common/, сборка целей
+# и лёгкие acceptance без живого клиента и выделенного сервера Minecraft.
+# Тяжёлые прогоны игры живут в live.yml.
+# Имена job-ов — это имена обязательных статус-чеков в ruleset на main:
+#   checkCommonPurity, fabric-1.21.1, forge-1.21.1, neoforge-1.21.1,
+#   forge-1.20.1, fabric-1.16.5
+#
+# Релизы здесь НЕ публикуются: только артефакты на 14 дней.
+# checkCommonPurity — отдельный быстрый job по всем трём деревьям common/
+# (у fabric-1.21.1 встроенная задача проверяет только net.fabricmc).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-common-purity:
+    name: checkCommonPurity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify default URLs when switching AI providers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for root in common versions/forge-1.20.1/common; do
+            output="$(mktemp -d)"
+            javac -encoding UTF-8 -d "$output" "$root/src/main/java/net/donila/friend/settings/AiProvider.java" \
+              tools/ci/AiProviderAcceptance.java
+            java -cp "$output" net.donila.friend.settings.AiProviderAcceptance
+          done
+
+      - name: Validate dialogue and interface translations
+        run: python3 tools/check_lang.py
+
+      - name: Проверить, что common/ не знает про лоадеры
+        shell: bash
+        run: |
+          set -euo pipefail
+          roots=(
+            modules
+            common/src/main/java
+            versions/forge-1.20.1/common/src/main/java
+            versions/1.16.5/common/src/main/java
+          )
+          pattern='net\.fabricmc|net\.minecraftforge|net\.neoforged'
+          fail=0
+          for root in "${roots[@]}"; do
+            if [ ! -d "$root" ]; then
+              echo "нет каталога: $root" >&2
+              fail=1
+              continue
+            fi
+            hits="$(grep -R -E -l --include='*.java' "$pattern" "$root" || true)"
+            count="$(find "$root" -name '*.java' | wc -l)"
+            if [ -n "$hits" ]; then
+              echo "НЕЙТРАЛЬНОСТЬ НАРУШЕНА в $root:"
+              echo "$hits"
+              fail=1
+            else
+              echo "ok: $root ($count файлов)"
+            fi
+          done
+          exit "$fail"
+
+      - name: Нет кириллицы в идентификаторах
+        run: python3 tools/find_cyrillic_identifiers.py --list
+
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: fabric-1.21.1
+            dir: loaders/fabric-1.21.1
+            java: "21"
+          - target: forge-1.21.1
+            dir: loaders/forge-1.21.1
+            java: "21"
+          - target: neoforge-1.21.1
+            dir: loaders/neoforge-1.21.1
+            java: "21"
+          # Gradle-JVM 21; toolchain в build.gradle сам берёт JDK 17.
+          - target: forge-1.20.1
+            dir: versions/forge-1.20.1/forge
+            java: "21"
+          # Компиляция --release 16, toolchain Java 21.
+          - target: fabric-1.16.5
+            dir: versions/1.16.5/fabric
+            java: "21"
+          - target: neoforge-1.20.1
+            dir: versions/forge-1.20.1/forge
+            java: "21"
+            loader: neoforge
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # У versions/1.16.5/{fabric,forge}/gradlew в git сейчас режим 644.
+      - name: Бит исполнения у gradlew
+        run: chmod +x "${{ matrix.dir }}/gradlew" tools/ci/gradle-retry.sh
+
+      - name: JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Версия сборки
+        id: ver
+        run: |
+          set -euo pipefail
+          base="$(grep -E '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
+          if [ -z "$base" ]; then
+            echo "В version.properties нет mod_version" >&2
+            exit 1
+          fi
+          sha="$(git rev-parse --short HEAD)"
+          echo "version=${base}-dev+${sha}" >> "$GITHUB_OUTPUT"
+          echo "Сборка: ${base}-dev+${sha}"
+
+      - name: build
+        working-directory: ${{ matrix.dir }}
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          LOADER: ${{ matrix.loader || 'forge' }}
+          TARGET: ${{ matrix.target }}
+          SETTINGS_PROBE: ${{ github.workspace }}/tools/ci/SettingsAcceptance.java
+          LLM_PROBE: ${{ github.workspace }}/tools/ci/LlmAcceptance.java
+        run: |
+          set -euo pipefail
+          args=(--console=plain -Pmod_version="$VERSION" -Ploader="$LOADER")
+          tasks=()
+          if [[ "$TARGET" == fabric-1.21.1 || "$TARGET" == forge-1.20.1 || "$TARGET" == fabric-1.16.5 ]]; then
+            args+=(-I "$GITHUB_WORKSPACE/tools/ci/settings-acceptance.gradle")
+            tasks+=(settingsAcceptance)
+          fi
+          if [[ "$TARGET" == fabric-1.21.1 || "$TARGET" == forge-1.20.1 ]]; then
+            args+=(-I "$GITHUB_WORKSPACE/tools/ci/llm-acceptance.gradle")
+            tasks+=(llmAcceptance)
+          fi
+          tasks+=(build)
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew "${tasks[@]}" "${args[@]}"
+
+      - name: Verify packaged NeoForge 1.20.1 jar
+        if: matrix.target == 'neoforge-1.20.1'
+        run: |
+          set -euo pipefail
+          mod_jar="$(realpath ${{ matrix.dir }}/build/libs/mcfriend-neoforge-1.20.1-*.jar)"
+          jar tf "$mod_jar" > "$RUNNER_TEMP/neo-jar-entries.txt"
+          for entry in META-INF/mods.toml mcfriend.mixins.json mcfriend.client.mixins.json mcfriend.refmap.json net/donila/friend/forge/McFriendForge.class; do
+            grep -Fx "$entry" "$RUNNER_TEMP/neo-jar-entries.txt"
+          done
+          grep -q '^assets/mcfriend/' "$RUNNER_TEMP/neo-jar-entries.txt"
+
+      - name: jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            ${{ matrix.dir }}/build/libs/*.jar
+            !${{ matrix.dir }}/build/libs/*-sources.jar
+            !${{ matrix.dir }}/build/libs/*-javadoc.jar
+            !${{ matrix.dir }}/build/libs/*-dev.jar
+            !${{ matrix.dir }}/build/libs/*-slim.jar
+          if-no-files-found: error
+          retention-days: 14
+
+  forge-legacy:
+    name: forge-1.16.5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Build Forge 1.16.5
+        run: |
+          set -euo pipefail
+          base="$(grep '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
+          test -n "$base"
+          version="$base-dev+$(git rev-parse --short HEAD)"
+          for attempt in 1 2 3; do
+            if python3 -u versions/1.16.5/tools/forge_pipeline.py \
+              --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
+              2>&1 | tee "$RUNNER_TEMP/forge-build.log"; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -Fq 'status code 429' "$RUNNER_TEMP/forge-build.log"; then
+              exit 1
+            fi
+            sleep "$((attempt * 15))"
+          done
+      - name: Verify Forge 1.16.5 JAR
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile
+
+          with ZipFile('versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar') as jar:
+              entries = set(jar.namelist())
+              required = {
+                  'META-INF/mods.toml',
+                  'mcfriend.mixins.json',
+                  'mcfriend-client.mixins.json',
+                  'net/donila/friend/entity/WalkerEntity.class',
+              }
+              missing = required - entries
+              if missing:
+                  raise SystemExit(f'Missing entries: {sorted(missing)}')
+              if not any(name.startswith('assets/mcfriend/lines/') and name.endswith('.md') for name in entries):
+                  raise SystemExit('Missing dialogue resources')
+              for name in entries:
+                  if name.startswith('net/donila/friend/') and name.endswith('.class'):
+                      with jar.open(name) as bytecode:
+                          if int.from_bytes(bytecode.read(8)[6:8], 'big') != 52:
+                              raise SystemExit(f'Expected Java 8 bytecode: {name}')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forge-1.16.5
+          path: versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar
+          if-no-files-found: error
+          retention-days: 14

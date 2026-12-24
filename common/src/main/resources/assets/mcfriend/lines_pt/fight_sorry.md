@@ -1,0 +1,15 @@
+# Ops, desculpa!
+взгляд испуг
+1. Ops, desculpa! [взгляд испуг]
+2. Opa. Não fui eu. [взгляд испуг]
+3. Não fui eu, foi ele! [взгляд испуг]
+4. Desculpa, achei que era outra pessoa! [взгляд испуг]
+5. Tá bom, tá bom, não fica bravo! [взгляд испуг]
+6. Eu só tava passando, na verdade. [взгляд не испугался]
+7. Eu tava brincando! [взгляд испуг]
+8. Opa. Você me notou. [взгляд удивление]
+9. Opa. Agora é com você, tá? [взгляд испуг] [тебе]
+10. Pega ele de volta! [взгляд испуг] [тебе]
+11. Ele é seu! Ele é seu! [взгляд испуг] [тебе]
+12. Desculpa, tô fora! [взгляд испуг] [тебе]
+13. Ele tá atrás de mim! Socorro! [взгляд испуг] [тебе]

@@ -1,0 +1,21 @@
+# You sent him home, but he's totally wiped
+взгляд грусть
+голос ворчит
+1. Home... Just slowly. [взгляд грусть] [тебе]
+2. Heading home. Barely dragging myself, but going. [взгляд грусть] [тебе]
+3. Home? Yeah, I could use a lie-down. [взгляд грусть] [тебе]
+4. Going home. Paws aren't listening. [взгляд грусть] [тебе]
+5. Fine, home. I'll crawl there somehow. [взгляд грусть] [тебе]
+6. Going home, gonna rest. [взгляд обычный] [голос спокойно] [тебе]
+7. Heading home. Just don't rush me. [взгляд недовольный] [тебе]
+8. Home... Got the strength. Probably. [взгляд грусть] [тебе]
+9. Home? Fine. Main thing is not falling asleep on the way. [взгляд грусть] [тебе]
+10. Alright, home. One step at a time. [взгляд обычный] [голос спокойно] [тебе]
+11. Home. Rest. Urgently. [взгляд грусть] [тебе]
+12. Slow but steady going home. [взгляд обычный] [голос спокойно] [тебе]
+13. Going... home... quietly. [взгляд грусть] [тебе]
+14. Yeah, home. I'm actually beat. [взгляд грусть] [тебе]
+15. Home! Oy... don't even have the strength to yell. [взгляд грусть] [тебе]
+16. Going home. If I spot a bed on the way, I'm crashing. [взгляд грусть] [тебе]
+17. Home... If I find a bed en route, I'm napping. [взгляд грусть] [тебе]
+18. Heading home. Gonna scout for a nap spot on the way. [взгляд обычный] [голос спокойно] [тебе]

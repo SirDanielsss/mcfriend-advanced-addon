@@ -1,0 +1,40 @@
+# Сборочный мусор и локальные прогоны — по всем модулям
+.cache/
+**/__pycache__/
+**/build/
+**/.gradle/
+**/run/
+**/run-server/
+**/logs/
+**/crash-reports/
+**/*.log
+**/build.log
+_build-logs/
+*.buildreport
+
+# Локальные настройки IDE
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.settings/
+.classpath
+.project
+
+# Готовые артефакты не храним в git: их собирает CI или разработчик локально
+**/libs/
+*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# Данные прогонов и мод-файлы, которые создаются при запуске
+**/config/
+**/mods/
+**/saves/
+**/mcfriend-chat.html
+**/mcfriend*.html
+
+# ОС
+Thumbs.db
+desktop.ini
+.DS_Store

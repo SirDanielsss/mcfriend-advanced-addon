@@ -1,0 +1,23 @@
+# Fetched it — here, take it.
+взгляд радость
+голос радость
+1. Fang! [взгляд радость] [тебе]
+2. Hier ist dein Baum! [взгляд радость] [тебе]
+3. Geliefert! [взгляд радость] [тебе]
+4. Achtung! [взгляд радость] [тебе]
+5. Fertig. Nimm's. [взгляд обычный] [тебе]
+6. Frisch, direkt vom Baum. [взгляд радость] [тебе]
+7. Hier, wie du wolltest. [взгляд обычный] [тебе]
+8. Job erledigt. Nimm's. [взгляд прищур] [тебе]
+9. Stammlieferung! [взгляд радость] [тебе]
+10. Hier. Erstklassige Stämme. [взгляд обычный] [тебе]
+11. Hier. Nicht der Rede wert. [взгляд прищур] [тебе]
+12. Dein Brennholz ist da. [взгляд радость] [тебе]
+13. Fertig! [взгляд радость] [тебе]
+14. Nimm's, solange es frisch ist. [взгляд прищур] [тебе]
+15. Hier. Hab's kaum hergeschleppt. [взгляд недовольный] [тебе]
+16. Das ist für dich. [взгляд радость] [тебе]
+17. Hier, ein ganzer Haufen. [взгляд радость] [тебе]
+18. Wie versprochen! [взгляд радость] [тебе]
+19. Nimm! [взгляд радость] [тебе]
+20. Fertig. Was jetzt, Boss? [взгляд вопрос] [тебе]

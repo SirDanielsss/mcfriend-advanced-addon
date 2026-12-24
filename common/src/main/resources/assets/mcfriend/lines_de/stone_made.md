@@ -1,0 +1,21 @@
+# Made a stone thing
+взгляд радость
+голос радость
+1. Guck, guck! Das ist {item}! [взгляд радость]
+2. Wer hat {item}? Ich! [взгляд радость]
+3. Weißt du, was ich gemacht hab? Das hier: {item}! [взгляд радость]
+4. Und hier ist {item}, frisch aus Stein. [взгляд радость]
+5. Schau, ich hab jetzt {item}, wie ein echter Profi! [взгляд радость]
+6. Glaubst du nicht, aber ich hab jetzt {item}! [взгляд радость]
+7. Darf ich vorstellen: {item}! [взгляд радость]
+8. Das ist {item}! Selbst gemacht, ehrlich. [взгляд прищур]
+9. Juhu, jetzt haben wir {item}! [взгляд радость]
+10. Nur damit du's weißt: {item} ist verfügbar. Sag Bescheid! [взгляд прищур]
+11. Hat eine Menge Stein gekostet, aber jetzt haben wir {item}! [взгляд обычный]
+12. Wer ist ein braves Kätzchen? Ich! Ich hab {item}! [взгляд радость]
+13. Guck, was ich kann! Das ist {item}. [взгляд прищур]
+14. Rate mal, was ich hab. Genau, {item}! [взгляд прищур]
+15. Endlich hab ich {item}! [взгляд радость]
+16. Guck dir dieses Prachtstück an! Das ist {item}. [взгляд радость]
+17. Der Stein war nützlich! Jetzt gibt's {item}. [взгляд радость]
+18. Na sieh mal einer an! Ich hab {item}! [взгляд удивление]

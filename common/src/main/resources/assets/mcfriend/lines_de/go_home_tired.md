@@ -1,0 +1,21 @@
+# You sent him home, but he's totally wiped
+взгляд грусть
+голос ворчит
+1. Nach Hause... Aber langsam. [взгляд грусть] [тебе]
+2. Ich geh nach Hause. Schlepp mich kaum, aber ich geh. [взгляд грусть] [тебе]
+3. Nach Hause? Ja, hinlegen wär gut. [взгляд грусть] [тебе]
+4. Ich geh nach Hause. Die Pfoten gehorchen nicht. [взгляд грусть] [тебе]
+5. Na gut, nach Hause. Irgendwie kriech ich schon hin. [взгляд грусть] [тебе]
+6. Ich geh nach Hause, mich ausruhen. [взгляд обычный] [голос спокойно] [тебе]
+7. Ich geh nach Hause. Hetz mich bloß nicht. [взгляд недовольный] [тебе]
+8. Nach Hause... Die Kraft hab ich noch. Wahrscheinlich. [взгляд грусть] [тебе]
+9. Nach Hause? Na gut. Hauptsache, ich schlaf unterwegs nicht ein. [взгляд грусть] [тебе]
+10. Gut, nach Hause. Schritt für Schritt. [взгляд обычный] [голос спокойно] [тебе]
+11. Nach Hause. Ausruhen. Dringend. [взгляд грусть] [тебе]
+12. Langsam, aber stetig nach Hause. [взгляд обычный] [голос спокойно] [тебе]
+13. Ich geh... nach Hause... leise. [взгляд грусть] [тебе]
+14. Ja, nach Hause. Ich bin echt fertig. [взгляд грусть] [тебе]
+15. Nach Hause! Ach... hab nicht mal Kraft zum Rufen. [взгляд грусть] [тебе]
+16. Ich geh nach Hause. Wenn ich unterwegs ein Bett seh, schlaf ich ein. [взгляд грусть] [тебе]
+17. Nach Hause... Wenn ich unterwegs ein Bett finde, mach ich ein Nickerchen. [взгляд грусть] [тебе]
+18. Ich geh nach Hause. Unterwegs such ich mir ein Plätzchen für ein Nickerchen. [взгляд обычный] [голос спокойно] [тебе]

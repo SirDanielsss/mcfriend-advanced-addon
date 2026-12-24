@@ -1,0 +1,118 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+}
+
+apply from: '../../gradle/mod-version.gradle'
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+}
+
+minecraft {
+    mappings channel: 'official', version: project.minecraft_version
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            mods {
+                mcfriend {
+                    source sourceSets.main
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run-server')
+            args '--nogui'
+            mods {
+                mcfriend {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    maven { url = uri('../../gradle/libs/repo') }
+    mavenCentral()
+    maven {
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
+}
+
+dependencies {
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
+    implementation 'com.microsoft.onnxruntime:onnxruntime-min:1.22.0'
+    minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+}
+
+// The shared sources are compiled by every loader project; nothing in them may name a loader.
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', '../../common/src/main/java', '../../modules/api/src/main/java', '../../modules/carryon/modern/java', '../../modules/boats/modern/java', '../../modules/dynamictrees/modern/java', '../../modules/delight/java', '../../modules/exposure/java', '../../modules/patpat/modern/java', '../../modules/handlight/modern/java', '../../modules/pingwheel/java', '../../modules/recovery/java', '../../modules/simplevoice/modern/java']
+        }
+        java.srcDir '../../modules/adastra/modern/java'
+        java.srcDir '../../modules/emotecraft/modern/java'
+        java.srcDir '../../modules/create/java'
+        java.srcDir '../../modules/combat/modern/java'
+        resources {
+            srcDirs = ['src/main/resources', '../../common/src/main/resources']
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+}
+
+// Forge discovers a development mod by looking for mods.toml and the @Mod classes in the same
+// directory, so resources are staged next to the compiled classes instead of build/resources/main.
+sourceSets.main.output.resourcesDir = layout.buildDirectory.dir('classes/java/main').get().asFile
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand 'version': project.version
+    }
+}
+
+// Forge 1.21 runs production code under official (Mojang) names, so mixin target strings need
+// no refmap; the only build-time touch is the manifest attribute that makes Forge read them.
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes 'MixinConfigs': 'mcfriend.mixins.json,mcfriend.client.mixins.json'
+    }
+}
+
+// Same guard as the Fabric project: shared code must stay loader-neutral.
+tasks.register('checkCommonPurity') {
+    def common = layout.projectDirectory.dir('../../common/src/main/java')
+    def offenders = []
+    doLast {
+        def count = 0
+        common.asFile.eachFileRecurse { file ->
+            if (file.isFile() && file.name.endsWith('.java')) {
+                count++
+                def text = file.getText('UTF-8')
+                if (text.contains('net.fabricmc') || text.contains('net.minecraftforge')) {
+                    offenders << file
+                }
+            }
+        }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("common/ must stay loader-neutral, offending files:\n" + offenders.join('\n'))
+        }
+        println "common/ is loader-neutral (${count} files)"
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn 'checkCommonPurity'
+}

@@ -1,0 +1,17 @@
+# Escorte : la maison est tout près, il se débrouille
+взгляд радость
+1. Merci pour la balade ! Je me débrouille à partir d'ici. [тебе]
+2. Ça va aller à partir d'ici, je suis presque à la maison ! Merci ! [тебе]
+3. La maison est tout près ! Merci, je fais le reste en courant. [тебе]
+4. Tu m'as fait faire presque tout le chemin, ça va aller maintenant ! [тебе]
+5. Merci pour la compagnie ! Je file à partir d'ici. [тебе]
+6. Bon, je m'en charge à partir d'ici ! Merci ! [тебе]
+7. Je cours à partir d'ici, pas besoin de me raccompagner plus loin. Merci ! [тебе]
+8. Avec toi, j'avais pas peur ! Ça va aller à partir d'ici. [тебе]
+9. On y est presque ! Merci, j'y vais. [тебе]
+10. Merci ! Ça va aller à partir d'ici, bonne nuit ! [тебе]
+11. T'es le meilleur ! La maison est tout près, ça va. [тебе]
+12. Merci de pas m'avoir laissé tomber ! Ça va aller à partir d'ici. [тебе]
+13. La maison est tout près ! Merci de m'avoir accompagné. [тебе]
+14. Ça va aller à partir d'ici, merci ! T'es un vrai. [тебе]
+15. Merci ! À partir d'ici, ça fait plus peur. [тебе]

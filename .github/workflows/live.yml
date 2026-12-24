@@ -1,0 +1,690 @@
+name: live
+
+# Тяжёлые живые прогоны Minecraft: headless-клиент, апгрейд мира и
+# интеграционные серверные acceptance-тесты. На обычный PR не вешаются,
+# чтобы обязательные job-ы ci.yml оставались быстрыми.
+# Запуск: пуш в main, вручную, по расписанию и на PR только если менялись
+# сами live-проверки, модули интеграций или обёртки лоадеров.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * *"
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/live.yml'
+      - 'tools/ci/**'
+      - 'tools/recovery_smoke.py'
+      - 'tools/world_upgrade_smoke.py'
+      - 'modules/**'
+      - 'loaders/**'
+      - 'versions/**'
+
+concurrency:
+  group: live-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MCFRIEND_CI_CACHE: ${{ github.workspace }}/.cache/mcfriend-ci
+  PYTHONPATH: ${{ github.workspace }}/tools/ci
+
+jobs:
+  live:
+    name: live-${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: fabric-1.21.1
+            dir: loaders/fabric-1.21.1
+            java: "21"
+          - target: forge-1.21.1
+            dir: loaders/forge-1.21.1
+            java: "21"
+          - target: neoforge-1.21.1
+            dir: loaders/neoforge-1.21.1
+            java: "21"
+          - target: forge-1.20.1
+            dir: versions/forge-1.20.1/forge
+            java: "21"
+          - target: fabric-1.16.5
+            dir: versions/1.16.5/fabric
+            java: "21"
+          - target: neoforge-1.20.1
+            dir: versions/forge-1.20.1/forge
+            java: "21"
+            loader: neoforge
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Бит исполнения у gradlew
+        run: chmod +x "${{ matrix.dir }}/gradlew" tools/ci/gradle-retry.sh
+
+      - name: JDK ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Cache downloaded CI files
+        uses: actions/cache@v4
+        with:
+          path: .cache/mcfriend-ci
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
+          restore-keys: |
+            mcfriend-ci-downloads-${{ runner.os }}-
+
+      - name: Версия сборки
+        id: ver
+        run: |
+          set -euo pipefail
+          base="$(grep -E '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
+          test -n "$base"
+          echo "version=${base}-dev+$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: build
+        working-directory: ${{ matrix.dir }}
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          LOADER: ${{ matrix.loader || 'forge' }}
+        run: bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --console=plain -Pmod_version="$VERSION" -Ploader="$LOADER"
+
+      - name: Verify Dynamic Trees felling on Fabric 1.21.1
+        if: matrix.target == 'fabric-1.21.1'
+        run: |
+          set -euo pipefail
+          (cd loaders/fabric-1.21.1 && bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew remapJar -PdynamicTreesAcceptance --console=plain)
+          probe=(loaders/fabric-1.21.1/build/ci-mods/mcfriend-*.jar)
+          python3 -u tools/ci/serene_seasons.py fabric-1.21.1 "${probe[0]}" "$RUNNER_TEMP/dynamic-trees" --dynamic-trees-only
+
+      - name: Verify Fabric skill screen with menu blur enabled
+        if: matrix.target == 'fabric-1.21.1'
+        working-directory: ${{ matrix.dir }}
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          mkdir -p run
+          printf '%s\n' 'onboardAccessibility:false' 'renderDistance:4' 'simulationDistance:5' \
+            'maxFps:45' 'pauseOnLostFocus:false' 'lang:en_us' 'menuBackgroundBlurriness:10' > run/options.txt
+          timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
+            bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
+            --console=plain -PskillScreenAcceptance 2>&1 | tee fabric-skills.log
+          grep -F 'CI_FABRIC_SKILL_PANEL_OK' fabric-skills.log
+
+      - name: Upload Fabric skill screen evidence
+        if: always() && matrix.target == 'fabric-1.21.1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabric-1.21.1-skill-screen
+          path: |
+            ${{ matrix.dir }}/run/ci-screenshots/*.png
+            ${{ matrix.dir }}/fabric-skills.log
+
+      - name: Verify addressed Borya chat in the Fabric client
+        if: matrix.target == 'fabric-1.21.1'
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          jar="$(find loaders/fabric-1.21.1/build/libs -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' -print -quit)"
+          test -n "$jar"
+          python3 -u tools/ci/addressed_chat.py "$jar" "$RUNNER_TEMP/addressed-chat"
+
+      - name: Upload Fabric chat evidence
+        if: always() && matrix.target == 'fabric-1.21.1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: fabric-1.21.1-addressed-chat
+          path: |
+            ${{ runner.temp }}/addressed-chat/fabric-client.log
+            loaders/fabric-1.21.1/run/logs/latest.log
+
+      - name: Save and reopen a world from the previous release
+        env:
+          TARGET: ${{ matrix.target }}
+          PROJECT: ${{ matrix.dir }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="$(find "$PROJECT/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' \
+            ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' -print -quit)"
+          test -n "$jar"
+          python3 -u tools/world_upgrade_smoke.py "$TARGET" "$jar" "$RUNNER_TEMP/world-upgrade" \
+            2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
+
+      - name: Read the upgraded world in the client
+        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        working-directory: ${{ matrix.dir }}
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          mkdir -p run/saves
+          cp -a "$RUNNER_TEMP/world-upgrade/ci-upgrade" run/saves/
+          printf '%s\n' 'onboardAccessibility:false' 'renderDistance:4' 'simulationDistance:5' \
+            'pauseOnLostFocus:false' 'maxFps:45' > run/options.txt
+          timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
+            bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
+            --console=plain -PworldUpgradeClient 2>&1 | tee "$RUNNER_TEMP/world-upgrade-client.log"
+          grep -F 'CI_WORLD_UPGRADE_CLIENT_OK' "$RUNNER_TEMP/world-upgrade-client.log"
+          if grep -F 'Боря: новый мир — появился рядом' "$RUNNER_TEMP/world-upgrade-client.log"; then
+            echo "First join spawned a duplicate companion"
+            exit 1
+          fi
+
+      - name: Upload world update evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-upgrade-${{ matrix.target }}
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/world-upgrade.log
+            ${{ runner.temp }}/world-upgrade/before.log
+            ${{ runner.temp }}/world-upgrade/after.log
+            ${{ runner.temp }}/world-upgrade-client.log
+
+      - name: Verify skill rendering and Borya revival in the Forge client
+        if: matrix.target == 'forge-1.20.1'
+        working-directory: ${{ matrix.dir }}
+        shell: bash
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          mkdir -p run
+          printf '%s\n' 'onboardAccessibility:false' 'renderDistance:4' 'simulationDistance:5' \
+            'maxFps:45' 'pauseOnLostFocus:false' 'lang:en_us' > run/options.txt
+          timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
+            bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
+            --console=plain -PforgeClientAcceptance -Pforge_version=47.4.29 2>&1 | tee forge-client.log
+          for screen in FightScreen MineScreen BranchScreen BuildingScreen; do
+            grep -F "CI_FORGE_SKILL_VISIBLE $screen " forge-client.log
+          done
+          grep -F 'CI_FORGE_BUILDING_BRANCH_OK' forge-client.log
+          grep -F 'CI_FORGE_REVIVE_RIGHT_CLICK_OK' forge-client.log
+          grep -F 'CI_FORGE_REVIVE_R_WHEEL_OK' forge-client.log
+          if grep -E 'CI_FORGE_CLIENT_FAILED|Failed to load texture: minecraft:hud/experience_bar_' forge-client.log; then
+            exit 1
+          fi
+
+      - name: Upload Forge client screenshots and log
+        if: always() && matrix.target == 'forge-1.20.1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-1.20.1-client-acceptance
+          path: |
+            ${{ matrix.dir }}/run/ci-screenshots/*.png
+            ${{ matrix.dir }}/run/logs/latest.log
+            ${{ matrix.dir }}/forge-client.log
+
+      - name: Exercise packaged integrations and inventory migration
+        if: matrix.target != 'neoforge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
+          test -n "$jar"
+          probe=()
+          if [[ "${{ matrix.target }}" == forge-1.20.1 ]]; then
+            (cd versions/forge-1.20.1/forge && bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew reobfCarryOnTestJar -PcarryOnTest --console=plain)
+            probe=(--probe versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
+          fi
+          python3 -u tools/ci/serene_seasons.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/serene-seasons" "${probe[@]}"
+
+      - name: Verify the Ad Astra oxygen boundary
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/adastra.py "$jar" "${probe[0]}" "$RUNNER_TEMP/adastra"
+
+      - name: Verify the Ice and Fire dragon reactions
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/ice_and_fire.py "$jar" "${probe[0]}" "$RUNNER_TEMP/ice-and-fire"
+
+      - name: Verify observable From The Fog signals
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/from_the_fog.py "$jar" "${probe[0]}" "$RUNNER_TEMP/from-the-fog"
+
+      - name: Verify the optional Butchercraft integration
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
+          probe=(versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/butchercraft.py "$jar" "${probe[0]}" "$RUNNER_TEMP/butchercraft"
+
+      - name: Boot the server with Applied Energistics 2
+        if: matrix.target == 'forge-1.20.1' || matrix.target == 'neoforge-1.21.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
+          probe=()
+          if [[ "${{ matrix.target }}" == forge-1.20.1 ]]; then
+            probe=(--probe versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
+          fi
+          python3 -u tools/ci/ae2.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/ae2" "${probe[@]}"
+
+      - name: Boot the server with Simple Voice Chat
+        if: matrix.target == 'fabric-1.21.1' || matrix.target == 'forge-1.21.1' || matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
+          python3 -u tools/ci/simple_voice.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/simple-voice"
+
+      - name: Boot the server with TaCZ
+        if: matrix.target == 'forge-1.20.1' || matrix.target == 'neoforge-1.21.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-dev.jar' ! -name '*-slim.jar' | head -n 1)"
+          probe=()
+          if [[ "${{ matrix.target }}" == forge-1.20.1 ]]; then
+            probe=(--probe versions/forge-1.20.1/forge/build/ci-mods/mcfriend-carryon-test-*.jar)
+          fi
+          python3 -u tools/ci/tacz.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/tacz" "${probe[@]}"
+
+      - name: Boot the server with recovery integrations
+        if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "${{ matrix.target }}" in
+            neoforge-1.21.1) loader=neoforge; game=1.21.1 ;;
+            forge-1.20.1) loader=forge; game=1.20.1 ;;
+          esac
+          dir="${{ matrix.dir }}"
+          version="$(sed -n "s/^${loader}_version=//p" "$dir/gradle.properties")"
+          jar="$(find "$dir/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          python3 tools/recovery_smoke.py --loader "$loader" --game "$game" --loader-version "$version" \
+            --jar "$jar" --directory "$RUNNER_TEMP/recovery"
+
+      - name: Verify the packaged Emotecraft adapter
+        if: matrix.target == 'neoforge-1.21.1' || matrix.target == 'forge-1.20.1' || matrix.target == 'fabric-1.16.5'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          python3 -u tools/ci/emotecraft_server.py "${{ matrix.target }}" "$jar" "$RUNNER_TEMP/emotecraft"
+
+      - name: Exercise Create block collision and kinetic hazards
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/create_terrain.py "$jar" "${probe[0]}" "$RUNNER_TEMP/create"
+
+      - name: Exercise the optional Weather2 integration on Forge 1.20.1
+        if: matrix.target == 'forge-1.20.1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          python3 -u tools/ci/weather2.py "$jar" "$RUNNER_TEMP/weather2"
+
+      - name: Fetch the last pre-rename sources for the world upgrade test
+        if: matrix.target == 'neoforge-1.20.1' || matrix.target == 'fabric-1.21.1'
+        uses: actions/checkout@v4
+        with:
+          ref: d4d463ae1560f72328f91027ec8b7d1f7ee57b35
+          path: before-rename
+          persist-credentials: false
+
+      - name: Exercise SecurityCraft block protection
+        if: matrix.target == 'forge-1.20.1'
+        run: |
+          set -euo pipefail
+          jar="$(find "${{ matrix.dir }}/build/libs" -maxdepth 1 -name 'mcfriend-*.jar' ! -name '*-sources.jar' -print -quit)"
+          probe=("${{ matrix.dir }}"/build/ci-mods/mcfriend-carryon-test-*.jar)
+          python3 -u tools/ci/securitycraft.py "$jar" "${probe[0]}" "$RUNNER_TEMP/securitycraft"
+
+      - name: Upgrade a Fabric 1.21.1 world across the rename
+        if: matrix.target == 'fabric-1.21.1'
+        run: |
+          set -euo pipefail
+          root="$GITHUB_WORKSPACE/loaders/fabric-1.21.1"
+          previous="$GITHUB_WORKSPACE/before-rename/loaders/fabric-1.21.1"
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" "$previous/gradlew" -p "$previous" build --no-daemon -Pmod_version=1.0.0-legacy
+          mkdir -p "$RUNNER_TEMP/fabric-upgrade/mods"
+          cd "$RUNNER_TEMP/fabric-upgrade"
+          python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" \
+            https://meta.fabricmc.net/v2/versions/loader/1.21.1/0.16.14/1.0.3/server/jar launcher.jar
+          api=0.116.15+1.21.1
+          python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" \
+            "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/$api/fabric-api-$api.jar" mods/fabric-api.jar
+          printf 'eula=true\n' > eula.txt
+          printf 'online-mode=false\nserver-ip=127.0.0.1\nlevel-type=minecraft:flat\n' > server.properties
+          mkfifo commands
+          exec 3<>commands
+          for phase in before after; do
+            project="$previous"
+            if [ "$phase" = after ]; then project="$root"; fi
+            cp "$project"/build/libs/mcfriend-*.jar mods/borya.jar
+            timeout 240 java -Dmixin.debug.verbose=true -jar launcher.jar nogui <commands >"$phase.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true; tail -100 "$phase.log"' EXIT
+            until grep -Fq 'For help, type "help"' "$phase.log"; do kill -0 "$pid"; sleep 2; done
+            if [ "$phase" = before ]; then
+              printf '%s\n' 'forceload add 0 0' >&3
+              until grep -Fq 'CI_LOADED' "$phase.log"; do
+                kill -0 "$pid"
+                printf '%s\n' 'execute if loaded 5 101 5 run say CI_LOADED' >&3
+                sleep 1
+              done
+              printf '%s\n' 'fill 0 100 0 15 100 15 minecraft:stone' 'summon mcfriend:borya 5 101 5 {Tags:["ci_friend"],"Дом":{"ступень":"ДОМ","чей":[I;1,2,3,4],x:5.0d,z:5.0d,"низ":100,"верх":110}}' >&3
+            fi
+            until grep -Fq 'CI_HOME_OK' "$phase.log"; do
+              kill -0 "$pid"
+              printf '%s\n' 'execute if entity @e[tag=ci_friend,nbt={"Дом":{"ступень":"ДОМ","чей":[I;1,2,3,4]}}] run say CI_HOME_OK' >&3
+              sleep 1
+            done
+            printf 'stop\n' >&3
+            wait "$pid"
+            grep -F 'CI_HOME_OK' "$phase.log"
+            grep -m5 -E 'Mixing .*mcfriend.* into ' logs/debug.log || grep -m5 -E 'Mixing .*mcfriend.* into ' "$phase.log"
+            trap - EXIT
+          done
+
+      - name: Exercise Zombie Awareness and Naturalist on Fabric 1.21.1
+        if: matrix.target == 'fabric-1.21.1'
+        run: |
+          set -euo pipefail
+          baseline="$RUNNER_TEMP/fabric-upgrade"
+          mkdir -p "$RUNNER_TEMP/fabric-wildlife/mods"
+          cd "$RUNNER_TEMP/fabric-wildlife"
+          # Naturalist 2.0.7 requires Fabric Loader 0.19.3.
+          python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" \
+            https://meta.fabricmc.net/v2/versions/loader/1.21.1/0.19.3/1.0.3/server/jar launcher.jar
+          cp "$baseline/server.properties" "$baseline/eula.txt" .
+          cp "$baseline"/mods/*.jar mods/
+          download_mod() {
+            local slug="$1" version="$2" release metadata url hash
+            metadata="$(curl -fsSG --retry 5 --retry-delay 3 --retry-all-errors "https://api.modrinth.com/v2/project/$slug/version" \
+              --data-urlencode 'loaders=["fabric"]' --data-urlencode 'game_versions=["1.21.1"]')"
+            release="$(jq -ec --arg version "$version" \
+              'first(.[] | select(.version_number == $version) | .files[] | select(.primary))' <<< "$metadata")"
+            url="$(jq -er .url <<< "$release")"
+            hash="$(jq -er .hashes.sha512 <<< "$release")"
+            python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" "$url" "mods/$slug.jar"
+            printf '%s  mods/%s.jar\n' "$hash" "$slug" | sha512sum -c -
+          }
+          download_mod coroutil '1.21.1-1.3.8'
+          download_mod zombie-awareness '1.21.0-1.13.2'
+          download_mod naturalist '2.0.7+1.21.1-fabric'
+          mkfifo commands
+          exec 3<>commands
+          wait_for_condition() {
+            local condition="$1" marker="$2"
+            for ((attempt=0; attempt<35; attempt++)); do
+              printf 'execute %s run say %s\n' "$condition" "$marker" >&3
+              sleep 1
+              if grep -Fq "$marker" "$phase.log"; then return 0; fi
+              kill -0 "$pid"
+            done
+            echo "Server condition timed out: $condition" >&2
+            return 1
+          }
+          for phase in enabled disabled; do
+            mkdir -p config
+            printf 'zombieawareness.blood=%s\n' "$([[ "$phase" == enabled ]] && echo true || echo false)" > config/mcfriend-server.properties
+            timeout 240 java -jar launcher.jar --world "$phase" nogui <commands >"$phase.log" 2>&1 &
+            pid=$!
+            trap 'kill "$pid" 2>/dev/null || true; tail -100 "$phase.log"' EXIT
+            until grep -Fq 'For help, type "help"' "$phase.log"; do kill -0 "$pid"; sleep 2; done
+            printf '%s\n' 'forceload add 0 0' >&3
+            wait_for_condition 'if loaded 5 101 5' 'CI_WILDLIFE_CHUNK_READY'
+            printf '%s\n' \
+              'gamerule doMobSpawning false' \
+              'fill 2 100 2 12 100 12 minecraft:stone' \
+              'summon naturalist:bear 8 101 8 {NoAI:1b,Tags:["ci_bear"]}' \
+              'summon mcfriend:borya 5 101 5 {Health:8.0f,Tags:["ci_wounded"],mcfriendWildlife:"diary:naturalist:deer"}' >&3
+            wait_for_condition 'if entity @e[type=naturalist:bear,tag=ci_bear]' 'CI_NATURALIST_LOADED'
+            wait_for_condition 'if entity @e[tag=ci_wounded,nbt={mcfriendWildlife:"diary:naturalist:deer"}]' 'CI_WILDLIFE_MEMORY_ROUNDTRIP'
+            if [[ "$phase" == enabled ]]; then
+              wait_for_condition 'if entity @e[type=zombieawareness:scent]' 'CI_BLOOD_SCENT_CREATED'
+            else
+              sleep 7
+              wait_for_condition 'if entity @e[tag=ci_wounded] unless entity @e[type=zombieawareness:scent]' 'CI_BLOOD_SCENT_DISABLED'
+            fi
+            if grep -Fq 'Zombie Awareness integration disabled:' "$phase.log"; then exit 1; fi
+            printf 'stop\n' >&3
+            wait "$pid"
+            trap - EXIT
+          done
+
+      - name: Build pre-rename NeoForge mod
+        if: matrix.target == 'neoforge-1.20.1'
+        working-directory: before-rename/versions/forge-1.20.1/forge
+        run: bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --no-daemon -Ploader=neoforge -Pmod_version=1.0.0-legacy
+
+      - uses: actions/setup-java@v4
+        if: matrix.target == 'neoforge-1.20.1'
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Verify packaged NeoForge 1.20.1 mod
+        if: matrix.target == 'neoforge-1.20.1'
+        run: |
+          set -euo pipefail
+          mod_jar="$(realpath ${{ matrix.dir }}/build/libs/mcfriend-neoforge-1.20.1-*.jar)"
+          jar tf "$mod_jar" > "$RUNNER_TEMP/neo-jar-entries.txt"
+          for entry in META-INF/mods.toml mcfriend.mixins.json mcfriend.client.mixins.json mcfriend.refmap.json net/donila/friend/forge/McFriendForge.class; do
+            grep -Fx "$entry" "$RUNNER_TEMP/neo-jar-entries.txt"
+          done
+          grep -q '^assets/mcfriend/' "$RUNNER_TEMP/neo-jar-entries.txt"
+          mkdir -p "$RUNNER_TEMP/neo-server/mods"
+          cd "$RUNNER_TEMP/neo-server"
+          python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" \
+            https://maven.neoforged.net/releases/net/neoforged/forge/1.20.1-47.1.106/forge-1.20.1-47.1.106-installer.jar \
+            forge-1.20.1-47.1.106-installer.jar
+          java -jar forge-1.20.1-47.1.106-installer.jar --installServer
+          cp "$GITHUB_WORKSPACE"/before-rename/versions/forge-1.20.1/forge/build/libs/mcfriend-neoforge-1.20.1-*.jar mods/baseline.jar
+          printf 'eula=true\n' > eula.txt
+          printf 'online-mode=false\nserver-ip=127.0.0.1\nlevel-type=minecraft:flat\n' > server.properties
+          mkfifo commands
+          exec 3<>commands
+          timeout 240 bash run.sh nogui <commands >server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat server.log' EXIT
+          until grep -Fq 'For help, type "help"' server.log; do
+            kill -0 "$server_pid"
+            sleep 2
+          done
+          grep -E 'mcfriend .* ready on Forge .*DEDICATED_SERVER' server.log
+
+          wait_for_log() {
+            local pattern="$1"
+            for ((attempt=0; attempt<30; attempt++)); do
+              if grep -Fq "$pattern" server.log; then
+                return 0
+              fi
+              kill -0 "$server_pid"
+              sleep 1
+            done
+            echo "Server did not log: $pattern" >&2
+            return 1
+          }
+          wait_for_condition() {
+            local condition="$1" marker="$2"
+            for ((attempt=0; attempt<60; attempt++)); do
+              printf 'execute %s run say %s\n' "$condition" "$marker" >&3
+              sleep 1
+              if grep -Fq "$marker" server.log; then return 0; fi
+              kill -0 "$server_pid"
+            done
+            echo "Server condition timed out: $condition" >&2
+            return 1
+          }
+          printf '%s\n' 'forceload add 0 0' >&3
+          wait_for_condition 'if loaded 5 101 5' 'CI_CHUNK_READY'
+          printf '%s\n' \
+            'fill 0 100 0 15 100 15 minecraft:stone' \
+            'fill 0 101 0 15 116 15 minecraft:air' \
+            'summon mcfriend:borya 5.5 101 5.5 {Tags:["ci_borya"],"Дом":{"ступень":"ДОМ","чей":[I;1,2,3,4],x:5.0d,z:5.0d,"низ":100,"верх":110,"углыX":[I;0,1097859072,1097859072,0],"углыZ":[I;0,0,1097859072,1097859072]}}' >&3
+          wait_for_condition 'if entity @e[tag=ci_borya]' 'CI_BORYA_READY'
+          saved_home='if entity @e[tag=ci_borya,nbt={"Дом":{"ступень":"ДОМ","чей":[I;1,2,3,4]}}]'
+          wait_for_condition "$saved_home" 'CI_LEGACY_HOME_SAVED'
+          printf 'stop\n' >&3
+          wait "$server_pid"
+          mv mods/baseline.jar ../baseline.jar
+          mv server.log baseline.log
+          cp "$mod_jar" mods/
+          timeout 240 bash run.sh nogui <commands >server.log 2>&1 &
+          server_pid=$!
+          until grep -Fq 'For help, type "help"' server.log; do
+            kill -0 "$server_pid"
+            sleep 2
+          done
+          grep -E 'mcfriend .* ready on Forge .*DEDICATED_SERVER' server.log
+          wait_for_condition "$saved_home" 'CI_LEGACY_HOME_RESTORED'
+
+          # Exercise the entity NBT read/write path with one entry beyond the limit.
+          history="$(python3 -c 'import json; print(json.dumps([dict(text="line"+str(i),tick=i,tr=dict(en="translation"+str(i))) for i in range(33)]))')"
+          printf 'data merge entity @e[tag=ci_borya,limit=1] {SpeechHistory:%s}\n' "$history" >&3
+          wait_for_condition 'if data entity @e[tag=ci_borya,limit=1] SpeechHistory[31].tr.en if data entity @e[tag=ci_borya,limit=1] SpeechHistory[{text:"line31",tr:{en:"translation31"}}] unless data entity @e[tag=ci_borya,limit=1] SpeechHistory[32]' 'CI_HISTORY_LIMIT_OK'
+          printf '%s\n' \
+            'say CI_FIREWORK_START' \
+            'execute at @e[tag=ci_borya,limit=1] run summon minecraft:firework_rocket ~1 ~1 ~ {Life:0,LifeTime:4,Tags:["ci_firework"]}' \
+            'execute if entity @e[tag=ci_firework] run say CI_FIREWORK_SPAWNED' >&3
+          wait_for_log 'CI_FIREWORK_SPAWNED'
+          sleep 3
+          printf '%s\n' 'execute unless entity @e[tag=ci_firework] run say CI_FIREWORK_DONE' >&3
+          wait_for_log 'CI_FIREWORK_DONE'
+          if sed -n '/CI_FIREWORK_START/,/CI_FIREWORK_DONE/p' server.log | grep -F 'Боря: грохот'; then
+            echo 'Borya treated a firework as an explosion' >&2
+            exit 1
+          fi
+          printf '%s\n' \
+            'say CI_EXPLOSION_START' \
+            'execute at @e[tag=ci_borya,limit=1] run summon minecraft:creeper ~3 ~ ~ {ignited:1b,Fuse:3s,ExplosionRadius:1b}' >&3
+          for ((attempt=0; attempt<30; attempt++)); do
+            if sed -n '/CI_EXPLOSION_START/,$p' server.log | grep -F 'Боря: грохот'; then
+              break
+            fi
+            kill -0 "$server_pid"
+            sleep 1
+          done
+          sed -n '/CI_EXPLOSION_START/,$p' server.log | grep -F 'Боря: грохот'
+          printf 'stop\n' >&3
+          wait "$server_pid"
+
+      - name: Test Carry On, boat meals and rain shelter with the packaged mod
+        if: matrix.target == 'neoforge-1.20.1'
+        run: |
+          set -euo pipefail
+          cd "${{ matrix.dir }}"
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew reobfCarryOnTestJar -Ploader=neoforge -PcarryOnTest --console=plain
+          cp build/ci-mods/mcfriend-carryon-test-*.jar "$RUNNER_TEMP/neo-server/mods/"
+          cd "$RUNNER_TEMP/neo-server"
+          python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" \
+            https://api.modrinth.com/v2/version/edGQD16r carryon.json
+          python3 "$GITHUB_WORKSPACE/tools/ci/cached_download.py" \
+            "$(jq -r '.files[0].url' carryon.json)" mods/carryon.jar
+          printf '%s  mods/carryon.jar\n' "$(jq -r '.files[0].hashes.sha512' carryon.json)" | sha512sum -c -
+          exec 3<>commands
+          timeout 180 bash run.sh nogui <commands >carryon.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; tail -100 carryon.log' EXIT
+          until grep -Fq 'For help, type "help"' carryon.log; do kill -0 "$server_pid"; sleep 1; done
+          printf '%s\n' 'fillbiome 0 104 0 15 120 15 minecraft:plains' 'mcfriend_carryon_test' 'stop' >&3
+          wait "$server_pid"
+          grep -F 'CI_CARRYON_ROUNDTRIP_OK' carryon.log
+
+  forge-legacy:
+    name: live-forge-1.16.5
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            8
+            21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Cache downloaded CI files
+        uses: actions/cache@v4
+        with:
+          path: .cache/mcfriend-ci
+          key: mcfriend-ci-downloads-${{ runner.os }}-${{ hashFiles('tools/ci/**', 'tools/recovery_smoke.py', 'tools/world_upgrade_smoke.py') }}
+          restore-keys: |
+            mcfriend-ci-downloads-${{ runner.os }}-
+      - name: Build Forge 1.16.5
+        run: |
+          set -euo pipefail
+          base="$(grep '^mod_version=' version.properties | cut -d= -f2 | tr -d '[:space:]')"
+          test -n "$base"
+          version="$base-dev+$(git rev-parse --short HEAD)"
+          for attempt in 1 2 3; do
+            if python3 -u versions/1.16.5/tools/forge_pipeline.py \
+              --jdk8 "$JAVA_HOME_8_X64" --jdk21 "$JAVA_HOME" --version "$version" \
+              2>&1 | tee "$RUNNER_TEMP/forge-build.log"; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]] || ! grep -Fq 'status code 429' "$RUNNER_TEMP/forge-build.log"; then
+              exit 1
+            fi
+            sleep "$((attempt * 15))"
+          done
+      - name: Save and reopen a Forge 1.16.5 world from the previous release
+        run: |
+          set -euo pipefail
+          python3 -u tools/world_upgrade_smoke.py forge-1.16.5 \
+            versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/world-upgrade" \
+            2>&1 | tee "$RUNNER_TEMP/world-upgrade.log"
+      - name: Upload Forge 1.16.5 world update evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-upgrade-forge-1.16.5
+          if-no-files-found: ignore
+          path: |
+            ${{ runner.temp }}/world-upgrade.log
+            ${{ runner.temp }}/world-upgrade/before.log
+            ${{ runner.temp }}/world-upgrade/after.log
+      - name: Exercise packaged integrations on Forge 1.16.5
+        run: |
+          python3 -u tools/ci/serene_seasons.py forge-1.16.5 \
+            versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/serene-seasons"
+
+      - name: Verify the packaged Emotecraft adapter on Forge 1.16.5
+        run: |
+          python3 -u tools/ci/emotecraft_server.py forge-1.16.5 \
+            versions/1.16.5/forge/build/libs/mcfriend-forge-1.16.5.jar "$RUNNER_TEMP/emotecraft"

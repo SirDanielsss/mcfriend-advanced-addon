@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "net.donila.friend.fabric.mixin",
+	"compatibilityLevel": "JAVA_16",
+	"mixins": [
+		"ServerLivingEntityMixin",
+		"EntityUnloadMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"client": [
+		"ItemGroupAppendStacksMixin"
+	]
+}

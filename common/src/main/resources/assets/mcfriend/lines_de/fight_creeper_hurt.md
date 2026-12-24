@@ -1,0 +1,16 @@
+# Creeper went boom and Borya got clipped.
+взгляд испуг
+1. Au! Hat mich erwischt! [взгляд испуг]
+2. [пауза 1] Au au, das tut weh! [взгляд испуг]
+3. [пауза 1] Nicht geschafft! [взгляд недовольный]
+4. [пауза 1] Mein Schwanz ist angesengt! [взгляд испуг]
+5. [пауза 1] Uff, voll erwischt. [взгляд грусть]
+6. Au au au! [взгляд испуг]
+7. [пауза 1] Mein Fell qualmt! [взгляд испуг]
+8. [пауза 1] Ganz knapp zu langsam. [взгляд грусть]
+9. [пауза 1] Na toll, er hat mich angesengt. [взгляд недовольный]
+10. [пауза 1] Uff... bin ich noch ganz? Ich glaube schon. [взгляд вопрос]
+11. [пауза 1] Tut weh, aber ich lebe. [взгляд грусть]
+12. [пауза 1] Warum so laut?! [взгляд злость]
+13. [пауза 1] Hätte schneller rennen sollen. [взгляд грусть]
+14. [пауза 1] Nächstes Mal renn ich viel weiter weg. [взгляд недовольный]

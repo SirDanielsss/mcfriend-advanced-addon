@@ -1,0 +1,61 @@
+name: codeql
+
+# Анализ Java/Kotlin. Собираем эталон Fabric 1.21.1 — в него входит common/.
+# Копии common/ для 1.20.1 и 1.16.5 CodeQL по этой сборке не компилирует;
+# этого достаточно как первого контура. Расписание — понедельник 03:00 UTC.
+#
+# «Default setup» CodeQL в настройках репозитория должен оставаться выключенным,
+# иначе он конфликтует с этим advanced-workflow.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 1"
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  security-events: write
+  actions: read
+
+jobs:
+  analyze:
+    name: Analyze (java-kotlin)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: java-kotlin
+          build-mode: manual
+          queries: security-extended
+
+      - name: Собрать эталон Fabric 1.21.1
+        working-directory: loaders/fabric-1.21.1
+        run: |
+          chmod +x ./gradlew "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh"
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew classes --console=plain
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:java-kotlin"

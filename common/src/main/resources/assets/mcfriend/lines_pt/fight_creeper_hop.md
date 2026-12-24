@@ -1,0 +1,16 @@
+# O creeper tá chiando: bate e pula pra trás!
+взгляд испуг
+1. Ai não não não! [взгляд испуг]
+2. Bate e corre! [взгляд прищур]
+3. Tá chiando! Pra trás! [взгляд испуг]
+4. Toma! E corre! [взгляд злость]
+5. Lento demais! [взгляд прищур]
+6. Pá! E pra trás! [взгляд прищур]
+7. Não chia pra mim! [взгляд злость]
+8. Só não explode! [взгляд испуг]
+9. Certo, recuando! [взгляд настороженный]
+10. Toma! Fui! [взгляд прищур]
+11. Chiar? Chia você! [взгляд злость]
+12. Pulo! [взгляд настороженный]
+13. Explode sem mim! [взгляд прищур]
+14. Ai, quente! [взгляд испуг]

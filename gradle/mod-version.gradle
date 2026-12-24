@@ -1,0 +1,29 @@
+// Единая версия мода: -Pmod_version (CI, релиз, локальная проверка) перекрывает
+// version.properties в корне репозитория. Файлы в git этот скрипт не трогает.
+
+def resolveModVersion() {
+    def fromProp = findProperty('mod_version')
+    if (fromProp != null && fromProp.toString().trim()) {
+        return fromProp.toString().trim()
+    }
+    def dir = project.projectDir
+    while (dir != null) {
+        def f = new File(dir, 'version.properties')
+        if (f.isFile()) {
+            def props = new Properties()
+            f.withInputStream { props.load(it) }
+            def v = props.getProperty('mod_version')
+            if (v != null && v.trim()) {
+                return v.trim()
+            }
+            throw new GradleException("В ${f} нет ключа mod_version.")
+        }
+        dir = dir.parentFile
+    }
+    throw new GradleException('Не задан mod_version: передайте -Pmod_version=... или заполните version.properties в корне репозитория.')
+}
+
+def resolved = resolveModVersion()
+project.ext.mod_version = resolved
+project.version = resolved
+logger.lifecycle("mod_version=${resolved}")

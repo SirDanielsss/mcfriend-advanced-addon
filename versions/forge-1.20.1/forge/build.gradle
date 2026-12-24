@@ -1,0 +1,191 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.+'
+}
+
+apply from: '../../../gradle/mod-version.gradle'
+group = project.maven_group
+
+def loader = providers.gradleProperty('loader').getOrElse('forge')
+if (!(loader in ['forge', 'neoforge'])) {
+    throw new GradleException("Unsupported 1.20.1 loader: ${loader}")
+}
+def neoForge = loader == 'neoforge'
+
+base {
+    archivesName = neoForge ? "mcfriend-neoforge-1.20.1" : project.archives_base_name
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+}
+
+minecraft {
+    // 1.20.1 ships official (Mojang) names for the sources, but the running game speaks SRG,
+    // so the jar goes through reobf and the mixins get a generated refmap.
+    mappings channel: 'official', version: project.minecraft_version
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'debug'
+            if (providers.gradleProperty('forgeClientAcceptance').isPresent()) {
+                args '--width', '960', '--height', '540'
+            }
+            mods {
+                mcfriend {
+                    source sourceSets.main
+                }
+            }
+        }
+        server {
+            workingDirectory project.file('run-server')
+            property 'forge.logging.console.level', 'debug'
+            args '--nogui'
+            mods {
+                mcfriend {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+mixin {
+    add sourceSets.main, 'mcfriend.refmap.json'
+    config 'mcfriend.mixins.json'
+    config 'mcfriend.client.mixins.json'
+    if (!neoForge) config 'mcfriend.tacz-forge.mixins.json'
+}
+
+repositories {
+    if (neoForge) {
+        maven {
+            url = 'https://maven.neoforged.net/releases'
+            content { includeGroupByRegex 'net[.]neoforged([.].*)?' }
+        }
+    }
+    mavenCentral()
+    maven {
+        url = 'https://maven.maxhenkel.de/repository/public'
+        content { includeGroup 'de.maxhenkel.voicechat' }
+    }
+}
+
+dependencies {
+    compileOnly 'de.maxhenkel.voicechat:voicechat-api:2.6.0'
+    minecraft(neoForge
+            ? 'net.neoforged:forge:1.20.1-47.1.106'
+            : "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}")
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+// The shared sources are compiled by every loader project; nothing in them may name a loader.
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', "src/${loader}/java", '../common/src/main/java', '../../../modules/api/src/main/java', '../../../modules/carryon/modern/java', '../../../modules/boats/modern/java', '../../../modules/dynamictrees/modern/java', '../../../modules/delight/java', '../../../modules/exposure/java', '../../../modules/patpat/modern/java', '../../../modules/handlight/modern/java', '../../../modules/pingwheel/java', '../../../modules/recovery/java', '../../../modules/simplevoice/modern/java']
+        }
+        java.srcDir '../../../modules/adastra/modern/java'
+        java.srcDir '../../../modules/emotecraft/modern/java'
+        java.srcDir '../../../modules/create/java'
+        java.srcDir '../../../modules/combat/modern/java'
+        resources {
+            srcDirs = ['src/main/resources', '../common/src/main/resources']
+        }
+    }
+}
+
+if (providers.gradleProperty('forgeClientAcceptance').isPresent()) {
+    sourceSets.main.java.srcDir '../../../tools/ci/forge-client/java'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 17
+}
+
+// Forge discovers a development mod by looking for mods.toml and the @Mod classes in the same
+// directory, so resources are staged next to the compiled classes instead of build/resources/main.
+sourceSets.main.output.resourcesDir = layout.buildDirectory.dir('classes/java/main').get().asFile
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching(['fabric.mod.json', 'META-INF/mods.toml', 'META-INF/neoforge.mods.toml']) {
+        expand 'version': project.version
+    }
+}
+
+// #70: СЂРµРїР»РёРєРё (lines/, lines_<РєРѕРґ>/) Рё РїРµСЂРµРІРѕРґС‹ (lang/) РѕР±С‰РёРµ СЃ 1.21.1 Рё Р»РµР¶Р°С‚ РІ РєРѕСЂРЅРµРІРѕРј
+// common/src/main/resources. Р¤Р°Р№Р» СЃ С‚РµРј Р¶Рµ РїСѓС‚С‘Рј РІ ../common/src/main/resources РїРµСЂРµРєСЂС‹РІР°РµС‚ РѕР±С‰РёР№:
+// С‚Р°Рє РІРµСЂСЃРёСЏ РґРµСЂР¶РёС‚ СЃРІРѕРё РѕС‚Р»РёС‡РёСЏ (РЅР°РїСЂРёРјРµСЂ, ui_en.json РЅР° 1.16.5), Р° РєРѕРїРёРё РѕСЃС‚Р°Р»СЊРЅРѕРіРѕ РЅРµ РЅСѓР¶РЅС‹.
+def sharedResources = file('../../../common/src/main/resources')
+def versionResources = file('../common/src/main/resources')
+processResources {
+    from(sharedResources) {
+        include 'assets/mcfriend/lines/**', 'assets/mcfriend/lines_*/**', 'assets/mcfriend/lang/**', 'assets/mcfriend/textures/entity/skins/**',
+                'assets/mcfriend/textures/gui/glow/**'
+        exclude { element -> !element.directory && new File(versionResources, element.relativePath.pathString).exists() }
+    }
+}
+
+// Reobfuscation to the runtime names of 1.20.1 (SRG) and the manifest entries Forge reads on start.
+tasks.named('jar', Jar).configure {
+    manifest {
+        def configs = 'mcfriend.mixins.json,mcfriend.client.mixins.json'
+        if (!neoForge) configs += ',mcfriend.tacz-forge.mixins.json'
+        attributes 'MixinConfigs': configs,
+                   'Specification-Title': project.archives_base_name,
+                   'Specification-Vendor': 'donila',
+                   'Specification-Version': '1',
+                   'Implementation-Title': project.name,
+                   'Implementation-Version': project.version,
+                   'Implementation-Vendor': 'donila'
+    }
+    finalizedBy 'reobfJar'
+}
+
+// Same guard as the Fabric project: shared code must stay loader-neutral.
+tasks.register('checkCommonPurity') {
+    def common = layout.projectDirectory.dir('../common/src/main/java')
+    def offenders = []
+    doLast {
+        def count = 0
+        common.asFile.eachFileRecurse { file ->
+            if (file.isFile() && file.name.endsWith('.java')) {
+                count++
+                def text = file.getText('UTF-8')
+                if (text.contains('net.fabricmc') || text.contains('net.minecraftforge')) {
+                    offenders << file
+                }
+            }
+        }
+        if (!offenders.isEmpty()) {
+            throw new GradleException("common/ must stay loader-neutral, offending files:\n" + offenders.join('\n'))
+        }
+        println "common/ is loader-neutral (${count} files)"
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn 'checkCommonPurity'
+}
+
+// Build the separate server acceptance mod only when explicitly requested by CI.
+if (providers.gradleProperty('carryOnTest').isPresent()) {
+    sourceSets.create('carryOnTest') {
+        java.srcDir '../../../tools/ci/carryon/java'
+        resources.srcDir '../../../tools/ci/carryon/resources'
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+    }
+    tasks.register('carryOnTestJar', Jar) {
+        archiveBaseName = 'mcfriend-carryon-test'
+        destinationDirectory = layout.buildDirectory.dir('ci-mods')
+        from sourceSets.carryOnTest.output
+    }
+    reobf { carryOnTestJar {} }
+}
+
+if (providers.gradleProperty('worldUpgradeClient').isPresent()) {
+    sourceSets.main.java.srcDir '../../../tools/ci/world-upgrade/forge'
+}

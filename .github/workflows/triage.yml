@@ -1,0 +1,49 @@
+name: triage
+
+# Когда с Issue снимают needs-triage (осмотрено), ставим ближайший открытый milestone.
+# На доску Project Issue добавляет встроенный workflow самой доски (Auto-add, фильтр -label:needs-triage).
+
+on:
+  issues:
+    types: [unlabeled]
+
+permissions:
+  issues: write
+
+jobs:
+  milestone:
+    if: github.event.label.name == 'needs-triage' && github.event.issue.milestone == null
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const milestones = await github.paginate(github.rest.issues.listMilestones, {
+              owner, repo, state: 'open', per_page: 100,
+            });
+            if (milestones.length === 0) {
+              core.notice('Нет открытых milestone — пропускаю.');
+              return;
+            }
+
+            // Ближайший по сроку; без сроков — с наименьшей версией в названии.
+            const версия = (t) => (t.match(/\d+/g) || []).map(Number);
+            const сравнить = (a, b) => {
+              const x = версия(a.title), y = версия(b.title);
+              for (let i = 0; i < Math.max(x.length, y.length); i++) {
+                const d = (x[i] ?? 0) - (y[i] ?? 0);
+                if (d !== 0) return d;
+              }
+              return a.title.localeCompare(b.title);
+            };
+            const сроком = milestones.filter(m => m.due_on)
+              .sort((a, b) => new Date(a.due_on) - new Date(b.due_on));
+            const выбран = сроком[0] ?? [...milestones].sort(сравнить)[0];
+
+            await github.rest.issues.update({
+              owner, repo,
+              issue_number: context.payload.issue.number,
+              milestone: выбран.number,
+            });
+            core.info(`Issue #${context.payload.issue.number} → milestone ${выбран.title}`);

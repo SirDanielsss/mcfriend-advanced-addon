@@ -1,0 +1,7 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+[[mods]]
+modId="mcfriend_carryon_test"
+version="1"
+displayName="MCFriend Carry On acceptance test"

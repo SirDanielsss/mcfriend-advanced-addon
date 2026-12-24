@@ -1,0 +1,17 @@
+# This shovel's too much for me
+взгляд вопрос
+1. Haven't learned that one yet. Here, take it back. [взгляд вопрос] [тебе]
+2. How do you even dig with this? Hold it for a sec. [взгляд вопрос] [тебе]
+3. I'm still digging with my paws. Here. [взгляд обычный] [тебе] [деревянная]
+4. Can't even use a wooden one yet. Here. [взгляд грусть] [тебе] [деревянная]
+5. This a shovel? Thought it was a stick. Here. [взгляд удивление] [тебе] [деревянная]
+6. Stone? Kinda heavy. Take it back. [взгляд удивление] [тебе] [каменная]
+7. I'd hit my own paw with a stone one. Here. [взгляд испуг] [тебе] [каменная]
+8. Iron? That's for pros. Here. [взгляд обычный] [тебе] [железная]
+9. Nice shovel. Too bad I'm a lousy digger. Here. [взгляд грусть] [тебе] [железная]
+10. Gold? Feels wrong digging dirt with that. Here. [взгляд прищур] [тебе] [золотая]
+11. It's so shiny! Afraid I'll scratch it. Take it back. [взгляд испуг] [тебе] [золотая]
+12. Diamond? Too early for me to use that. Here. [взгляд удивление] [тебе] [алмазная]
+13. Are you nuts? Diamond's for treasure only. Here. [взгляд удивление] [тебе] [алмазная]
+14. A shovel from the Nether? Scares me. Here. [взгляд испуг] [тебе] [незеритовая]
+15. Only masters dig with that. Here. [взгляд прищур] [тебе] [незеритовая]

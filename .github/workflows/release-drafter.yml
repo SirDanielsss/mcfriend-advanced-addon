@@ -1,0 +1,30 @@
+name: release-drafter
+
+# На каждое слияние в main обновляет ЧЕРНОВИК следующего релиза.
+# Не публикует и не создаёт git-теги: только объект GitHub Release в состоянии draft
+# с предполагаемым tag_name v$RESOLVED_VERSION. Тег пушит мейнтейнер сам,
+# публикацию делает только release.yml.
+#
+# Соглашение с release.yml: черновик ищется по tag_name или name, совпадающему
+# с пушнутым тегом. Если мейнтейнер ставит другой тег, release.yml заберёт
+# текст и создаст новый черновик на фактический тег.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  update-draft:
+    name: update-draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: Обновить черновик заметок
+        uses: release-drafter/release-drafter@v6
+        with:
+          config-name: release-drafter.yml
+          publish: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
