@@ -1938,8 +1938,8 @@ public class WalkerEntity extends PathfinderMob {
                 if (!this.leaping
                     && this.onGround()
                     && !this.isInWater()
-                    && this.getY() < move.from().getY() - 0.05
-                    && this.getY() < move.to().getY() - 0.05) {
+                    && this.getY() < move.from().getY() - 0.6
+                    && this.getY() < move.to().getY() - 0.6) {
                     McFriend.LOGGER
                         .info(
                             this.label() + "Ходок: ход {} начинается в {}, а я стою ниже ({}) — пересчитываю от себя",
@@ -4151,7 +4151,7 @@ public class WalkerEntity extends PathfinderMob {
             if (this.step >= this.route.size()) {
                 this.arrived();
             }
-        } else if (this.getY() < Math.min(Terrain.footHeight(this.level(), move.from()) - 0.5, move.from().getY() - 0.05)) {
+        } else if (this.getY() < Math.min(Terrain.footHeight(this.level(), move.from()), move.from().getY()) - 0.6) {
             McFriend.LOGGER.info(this.label() + "Ходок: сорвался в воду с {} перед прыжком, пересчитываю", move.from().toShortString());
             this.blame(move, "сорвался в воду перед прыжком");
             this.carryOn("сорвался в воду перед прыжком");
@@ -4185,7 +4185,7 @@ public class WalkerEntity extends PathfinderMob {
                 }
             } else {
                 Vec3 from = Vec3.atBottomCenterOf(move.from());
-                double takeoffFloor = Math.min(Terrain.footHeight(this.level(), move.from()) - 0.5, move.from().getY() - 0.05);
+                double takeoffFloor = Math.min(Terrain.footHeight(this.level(), move.from()), move.from().getY()) - 0.6;
                 if (this.getY() < takeoffFloor) {
                     McFriend.LOGGER.info(this.label() + "Ходок: сорвался с {} перед прыжком, пересчитываю", move.from().toShortString());
                     this.blame(move, "сорвался с кромки перед прыжком");

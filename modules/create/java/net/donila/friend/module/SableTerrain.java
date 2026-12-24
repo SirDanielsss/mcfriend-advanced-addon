@@ -69,7 +69,7 @@ public final class SableTerrain {
         }
     }
 
-    private record SubCache(String key, Map<Long, ShipCell> cells, long expires, int loggedCount) {}
+    private record SubCache(String key, Map<Long, ShipCell> cells, long expires, int loggedCount, long loggedAt) {}
     private record SubInfo(Object sub, Object embedded, BlockPos center, Object plotBox, Object pose, UUID id) {}
     private record WorldCache(Map<Long, ShipCell> cells, long builtAt) {}
 
@@ -296,12 +296,14 @@ public final class SableTerrain {
         synchronized (SUBS) {
             SubCache before = SUBS.get(info.id);
             int logged = before == null ? -1 : before.loggedCount;
-            if (logged != frozen.size()) {
+            long loggedAt = before == null ? 0L : before.loggedAt;
+            if (logged != frozen.size() && (now - loggedAt > 10_000L || before == null)) {
                 McFriend.LOGGER.info("Sable ship {}: {} blocks mapped to world{}", info.id, frozen.size(), sample(frozen));
                 logged = frozen.size();
+                loggedAt = now;
             }
             if (SUBS.size() >= MAX_CACHED_SUBS) SUBS.clear();
-            SUBS.put(info.id, new SubCache(key, frozen, now + SUB_TTL_MS, logged));
+            SUBS.put(info.id, new SubCache(key, frozen, now + SUB_TTL_MS, logged, loggedAt));
         }
         return frozen;
     }
