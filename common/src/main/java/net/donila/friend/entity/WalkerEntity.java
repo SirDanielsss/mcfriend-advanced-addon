@@ -708,6 +708,18 @@ public class WalkerEntity extends PathfinderMob {
         return this.leaping;
     }
 
+    public boolean crouchNow() {
+        return this.crouch();
+    }
+
+    public int stuckNow() {
+        return this.stuck;
+    }
+
+    public BlockPos diggingNow() {
+        return this.digging;
+    }
+
     public int tickAir() {
         return this.airTicks;
     }
@@ -1262,9 +1274,10 @@ public class WalkerEntity extends PathfinderMob {
         Moves.Digging digs = body.digging();
 
         for (BlockPos cell : new BlockPos[]{goal, goal.above()}) {
-            BlockState state = this.level().getBlockState(cell);
-            if (!state.getCollisionShape(this.level(), cell).isEmpty()
-                && (!digs.allowed() || !Breaking.breakable(this.level(), cell, state) || !digs.lets(cell, state))) {
+            BlockState state = Terrain.state(this.level(), cell);
+            if (Terrain.sable(this.level(), cell)
+                || !Terrain.shape(this.level(), cell, state).isEmpty()
+                    && (!digs.allowed() || !Breaking.breakable(this.level(), cell, state) || !digs.lets(cell, state))) {
                 return true;
             }
         }
@@ -1925,8 +1938,8 @@ public class WalkerEntity extends PathfinderMob {
                 if (!this.leaping
                     && this.onGround()
                     && !this.isInWater()
-                    && this.getY() < Terrain.footHeight(this.level(), move.from()) - 0.5
-                    && this.getY() < Terrain.footHeight(this.level(), move.to()) - 0.5) {
+                    && this.getY() < move.from().getY() - 0.05
+                    && this.getY() < move.to().getY() - 0.05) {
                     McFriend.LOGGER
                         .info(
                             this.label() + "Ходок: ход {} начинается в {}, а я стою ниже ({}) — пересчитываю от себя",
@@ -2429,7 +2442,10 @@ public class WalkerEntity extends PathfinderMob {
             breaks2.sort((a, b) -> Integer.compare(b.getY(), a.getY()));
 
             for (BlockPos cell : breaks2) {
-                BlockState state = this.level().getBlockState(cell);
+                if (Terrain.sable(this.level(), cell)) {
+                    continue;
+                }
+                BlockState state = Terrain.state(this.level(), cell);
                 double ticks = Breaking.ticks(this.level(), cell, state, this);
                 if (!(ticks >= 1000000.0)) {
                     this.diggingOut(cell, state);
@@ -2453,8 +2469,10 @@ public class WalkerEntity extends PathfinderMob {
             double growth = this.body().height();
             if (!Terrain.standable(this.level(), feet, growth) && !Terrain.standable(this.level(), feet.above(), growth)) {
                 BlockPos lower = feet.below();
-                if (!this.level().getBlockState(lower).getCollisionShape(this.level(), lower).isEmpty()
-                    && this.level().getBlockState(lower).getCollisionShape(this.level(), lower).max(Axis.Y) < 1.0
+                BlockState lowerState = Terrain.state(this.level(), lower);
+                VoxelShape lowerShape = Terrain.shape(this.level(), lower, lowerState);
+                if (!lowerShape.isEmpty()
+                    && lowerShape.max(Axis.Y) < 1.0
                     && Terrain.standable(this.level(), lower, growth)) {
                     return null;
                 }
@@ -2463,8 +2481,10 @@ public class WalkerEntity extends PathfinderMob {
                     return null;
                 }
 
-                BlockPos under = this.level().getBlockState(feet).getCollisionShape(this.level(), feet).isEmpty() ? feet.below() : feet;
-                return this.level().getBlockState(under).getCollisionShape(this.level(), under).isEmpty() ? null : under;
+                BlockState feetState = Terrain.state(this.level(), feet);
+                BlockPos under = Terrain.shape(this.level(), feet, feetState).isEmpty() ? feet.below() : feet;
+                BlockState underState = Terrain.state(this.level(), under);
+                return Terrain.shape(this.level(), under, underState).isEmpty() ? null : under;
             } else {
                 return null;
             }
@@ -2474,6 +2494,9 @@ public class WalkerEntity extends PathfinderMob {
     }
 
     private void diggingOut(BlockPos cell, BlockState state) {
+        if (Terrain.sable(this.level(), cell)) {
+            return;
+        }
         if (!cell.equals(this.digging)) {
             this.stopDigging();
             this.digging = cell;
@@ -2859,6 +2882,16 @@ public class WalkerEntity extends PathfinderMob {
             return false;
         }
 
+        for (BlockPos part : this.breaking) {
+            if (Terrain.sable(this.level(), part)) {
+                McFriend.LOGGER.info(this.label() + "Ходок: не копаю блок корабля {} — пересчитываю", part.toShortString());
+                this.stopDigging();
+                this.blame(move, "блок корабля не копаю");
+                this.carryOn("блок корабля не копаю");
+                return true;
+            }
+        }
+
         if (move.kind() == Move.Kind.LADDER && this.onClimbable()) {
             this.getJumpControl().jump();
         }
@@ -2877,7 +2910,7 @@ public class WalkerEntity extends PathfinderMob {
             return false;
         }
 
-        BlockState state = this.level().getBlockState(cell);
+        BlockState state = Terrain.state(this.level(), cell);
         if (!cell.equals(this.digging)) {
             this.stopDigging();
             this.digging = cell;
@@ -4118,7 +4151,7 @@ public class WalkerEntity extends PathfinderMob {
             if (this.step >= this.route.size()) {
                 this.arrived();
             }
-        } else if (this.getY() < Terrain.footHeight(this.level(), move.from()) - 0.5) {
+        } else if (this.getY() < Math.min(Terrain.footHeight(this.level(), move.from()) - 0.5, move.from().getY() - 0.05)) {
             McFriend.LOGGER.info(this.label() + "Ходок: сорвался в воду с {} перед прыжком, пересчитываю", move.from().toShortString());
             this.blame(move, "сорвался в воду перед прыжком");
             this.carryOn("сорвался в воду перед прыжком");
@@ -4152,7 +4185,8 @@ public class WalkerEntity extends PathfinderMob {
                 }
             } else {
                 Vec3 from = Vec3.atBottomCenterOf(move.from());
-                if (this.getY() < Terrain.footHeight(this.level(), move.from()) - 0.5) {
+                double takeoffFloor = Math.min(Terrain.footHeight(this.level(), move.from()) - 0.5, move.from().getY() - 0.05);
+                if (this.getY() < takeoffFloor) {
                     McFriend.LOGGER.info(this.label() + "Ходок: сорвался с {} перед прыжком, пересчитываю", move.from().toShortString());
                     this.blame(move, "сорвался с кромки перед прыжком");
                     this.carryOn("сорвался с кромки перед прыжком");

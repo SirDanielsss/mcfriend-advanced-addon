@@ -62,6 +62,17 @@ public final class Carved implements BlockGetter {
         }
     }
 
+    public BlockGetter under() {
+        return this.under;
+    }
+
+    /** True when this wrapper replaces the cell with carved/placed/drained content of its own. */
+    public boolean replaced(BlockPos pos) {
+        return !this.laid.isEmpty() && this.laid.contains(pos)
+            || !this.drained.isEmpty() && this.drained.contains(pos)
+            || this.gone.contains(pos);
+    }
+
     public BlockEntity getBlockEntity(BlockPos pos) {
         if (!this.laid.isEmpty() && this.laid.contains(pos)) {
             return null;

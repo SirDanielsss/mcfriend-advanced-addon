@@ -51,6 +51,17 @@ public final class Terrain {
         return SableTerrain.fluid(level, pos);
     }
 
+    /** Is this cell occupied by a Sable ship block (which Borya must never dig or place into)? */
+    public static boolean sable(BlockGetter level, BlockPos pos) {
+        return SableTerrain.ship(level, pos);
+    }
+
+    /** Collision shape including Sable ship blocks with their own local shape. */
+    public static VoxelShape shape(BlockGetter level, BlockPos pos, BlockState state) {
+        VoxelShape ship = SableTerrain.shipShape(level, pos);
+        return ship != null ? ship : state.getCollisionShape(level, pos);
+    }
+
     public static boolean passable(BlockGetter level, BlockPos pos) {
         return passable(level, pos, state(level, pos));
     }
@@ -194,6 +205,15 @@ public final class Terrain {
     }
 
     public static BlockPos footing(BlockGetter level, BlockPos pos, double height) {
+        if (SableTerrain.ship(level, pos) && !standable(level, pos, height)) {
+            for (int up = 1; up <= 4; up++) {
+                BlockPos above = pos.above(up);
+                if (standable(level, above, height)) {
+                    return above;
+                }
+            }
+        }
+
         for (int drop = 0; drop <= 2; drop++) {
             BlockPos cell = pos.below(drop);
             if (standable(level, cell, height)) {
@@ -398,7 +418,7 @@ public final class Terrain {
             return 0.0;
         }
 
-        VoxelShape shape = state.getCollisionShape(level, pos);
+        VoxelShape shape = shape(level, pos, state);
         if (shape.isEmpty()) {
             return 0.0;
         }
@@ -422,7 +442,7 @@ public final class Terrain {
             return 0.0;
         }
 
-        VoxelShape shape = state.getCollisionShape(level, pos);
+        VoxelShape shape = shape(level, pos, state);
         if (shape.isEmpty()) {
             return 0.0;
         }
@@ -452,7 +472,7 @@ public final class Terrain {
             return 0.0;
         }
 
-        VoxelShape shape = state.getCollisionShape(level, pos);
+        VoxelShape shape = shape(level, pos, state);
         return shape.isEmpty() ? 0.0 : supportReach(level, pos, ux, uz, shape.max(Axis.Y));
     }
 
@@ -477,7 +497,7 @@ public final class Terrain {
             return 0.0;
         }
 
-        VoxelShape shape = state.getCollisionShape(level, pos);
+        VoxelShape shape = shape(level, pos, state);
         if (CreateTerrain.partial(state)) {
             double highest = 0.0;
             for (AABB part : shape.toAabbs()) {
@@ -493,7 +513,7 @@ public final class Terrain {
             return Double.MAX_VALUE;
         }
 
-        VoxelShape shape = state.getCollisionShape(level, pos);
+        VoxelShape shape = shape(level, pos, state);
         if (CreateTerrain.partial(state)) {
             double lowest = Double.MAX_VALUE;
             for (AABB part : shape.toAabbs()) {
@@ -624,7 +644,7 @@ public final class Terrain {
         if (!(state.getBlock() instanceof DoorBlock)) {
             return false;
         } else {
-            VoxelShape shape = state.getCollisionShape(level, cell);
+            VoxelShape shape = shape(level, cell, state);
             if (shape.isEmpty()) {
                 return false;
             } else {
@@ -650,7 +670,7 @@ public final class Terrain {
             return false;
         }
 
-        VoxelShape shape = state.getCollisionShape(level, pos);
+        VoxelShape shape = shape(level, pos, state);
         if (shape.isEmpty()) {
             return false;
         }
@@ -666,7 +686,7 @@ public final class Terrain {
             return false;
         }
 
-        VoxelShape shape = state.getCollisionShape(level, pos);
+        VoxelShape shape = shape(level, pos, state);
         if (shape.isEmpty()) {
             return false;
         }

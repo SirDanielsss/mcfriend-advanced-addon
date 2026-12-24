@@ -138,7 +138,7 @@ public final class Moves {
         Moves.Digging digs = body.digging();
         if (digs.allowed() && digs.shaft() && wet(level, at)) {
             BlockPos below = at.below();
-            if (Terrain.state(level, below).isFaceSturdy(level, below, Direction.UP)) {
+            if (Terrain.top(level, below) >= 0.99) {
                 Set<BlockPos> walls = Set.copyOf(shaftWalls(level, at));
                 BlockState dirt = Blocks.DIRT.defaultBlockState();
                 Set<BlockPos> drained = Set.of(at.immutable(), at.above().immutable());
@@ -1288,6 +1288,10 @@ public final class Moves {
     }
 
     private static double price(BlockGetter level, BlockPos cell, Moves.Digging digs) {
+        if (Terrain.sable(level, cell)) {
+            return 1000000.0;
+        }
+
         BlockState state = Terrain.state(level, cell);
         if (Terrain.leaky(level, cell, state)) {
             return 1000000.0;
@@ -1389,7 +1393,7 @@ public final class Moves {
         } else {
             if (Terrain.state(level, from).isAir() && Terrain.state(level, from.above()).isAir()) {
                 for (BlockPos cell = from.below(); cell.getY() >= to.getY(); cell = cell.below()) {
-                    if (!Terrain.state(level, cell).getCollisionShape(level, cell).isEmpty()) {
+                    if (!Terrain.shape(level, cell, Terrain.state(level, cell)).isEmpty()) {
                         out.add(cell);
                         break;
                     }

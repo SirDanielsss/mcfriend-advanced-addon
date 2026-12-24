@@ -733,6 +733,12 @@ final class Follow implements Task {
 
     private BlockPos youStands(BoryaEntity who) {
         BlockPos feet = this.player.blockPosition();
+        if (Terrain.sable(who.level(), feet)) {
+            BlockPos fixed = Terrain.footing(who.level(), feet, this.player.getBbHeight());
+            if (!fixed.equals(feet)) {
+                feet = fixed;
+            }
+        }
         return !this.player.onGround() && !flies(this.player) && !this.player.isInWater() && !this.player.onClimbable() && !this.player.isPassenger()
             ? Terrain.footing(who.level(), feet, this.player.getBbHeight())
             : feet;

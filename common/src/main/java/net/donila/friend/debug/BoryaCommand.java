@@ -9,8 +9,18 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.WalkerEntity;
+import net.donila.friend.module.AeronauticsModule;
+import net.donila.friend.module.SableTerrain;
+import net.donila.friend.move.Move;
+import net.donila.friend.move.Route;
+import net.donila.friend.move.Terrain;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.talk.PlayerLanguage;
 import net.donila.friend.task.Burrow;
@@ -26,7 +36,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.commands.SummonCommand;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
@@ -36,6 +48,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Unbreakable;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public final class BoryaCommand {
@@ -46,16 +59,25 @@ public final class BoryaCommand {
     private static final int LOT = 24;
     private static final double NOT_CLOSE = 1.5;
     private static final boolean FOR_KIDS = BoryaCommand.class.getClassLoader().getResource("mcfriend-dlya-rebyat.txt") != null;
+    private static final Set<UUID> TRACKING = new HashSet<>();
+    private static boolean tickHooked;
+    private static long trackTick;
 
     private BoryaCommand() {
     }
 
     public static void register() {
+        if (!tickHooked) {
+            tickHooked = true;
+            Platform.get().events().serverTickEnd(BoryaCommand::trackTick);
+        }
         Platform.get().events().registerCommands(
                 (dispatcher, registry, environment) -> dispatcher.register(
                     (LiteralArgumentBuilder)((LiteralArgumentBuilder)((LiteralArgumentBuilder)Commands.literal("borya")
                                 .requires(who2 -> FOR_KIDS || who2.hasPermission(2)))
-                            .then(Commands.literal("wakeup").executes(c -> wakeUp((CommandSourceStack)c.getSource()))))
+                            .then(Commands.literal("wakeup").executes(c -> wakeUp((CommandSourceStack)c.getSource())))
+                            .then(Commands.literal("state").executes(c -> state((CommandSourceStack)c.getSource(), true)))
+                            .then(Commands.literal("track").executes(c -> track((CommandSourceStack)c.getSource()))))
                         .then(
                             ((LiteralArgumentBuilder)Commands.literal("mob").requires(who2 -> who2.hasPermission(2)))
                                 .then(
@@ -232,6 +254,160 @@ public final class BoryaCommand {
         boolean offFromYouDat() {
             return this == BEHIND_BY_YOU || this == BY_YOU_DAT;
         }
+    }
+
+    private static int state(CommandSourceStack fromWhere, boolean full) {
+        ServerLevel level = fromWhere.getLevel();
+        BoryaEntity borya = nearest(level, fromWhere.getPosition());
+        if (borya == null) {
+            fromWhere.sendFailure(Component.literal("Бори в этом мире нет"));
+            return 0;
+        }
+        for (String line : lines(borya, level, full)) {
+            fromWhere.sendSuccess(() -> Component.literal(line), false);
+        }
+        return 1;
+    }
+
+    private static int track(CommandSourceStack fromWhere) {
+        ServerPlayer player = fromWhere.getPlayer();
+        if (player == null) {
+            fromWhere.sendFailure(Component.literal("Только для игрока"));
+            return 0;
+        }
+        if (!TRACKING.remove(player.getUUID())) {
+            TRACKING.add(player.getUUID());
+            fromWhere.sendSuccess(() -> Component.literal("Слежу за Борей в строке над хотбаром. Повтори /borya track, чтобы выключить."), false);
+        } else {
+            fromWhere.sendSuccess(() -> Component.literal("Отслеживание Бори выключено."), false);
+        }
+        return 1;
+    }
+
+    private static void trackTick(MinecraftServer server) {
+        if (++trackTick % 5L != 0L || TRACKING.isEmpty()) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (!TRACKING.contains(player.getUUID())) {
+                continue;
+            }
+            BoryaEntity borya = nearest(player.serverLevel(), player.position());
+            if (borya != null) {
+                player.displayClientMessage(Component.literal(brief(borya, player.serverLevel())), true);
+            }
+        }
+    }
+
+    private static BoryaEntity nearest(ServerLevel level, Vec3 at) {
+        BoryaEntity found = null;
+        double best = Double.MAX_VALUE;
+        for (BoryaEntity any : level.getEntities(ModEntities.BORYA, e -> true)) {
+            double dist = any.distanceToSqr(at);
+            if (dist < best) {
+                best = dist;
+                found = any;
+            }
+        }
+        return found;
+    }
+
+    private static String brief(BoryaEntity b, ServerLevel level) {
+        BlockPos below = b.blockPosition().below();
+        boolean riding = AeronauticsModule.riding(b);
+        boolean walking = AeronauticsModule.walking(b);
+        boolean onShip = SableTerrain.onShip(level, b.blockPosition()) || SableTerrain.onShip(level, below);
+        Move move = current(b);
+        String where = riding ? "СИДИТ НА КОРАБЛЕ" : walking ? "ИДЁТ К СИДЕНЬЮ" : onShip ? "НА КОРАБЛЕ" : b.onGround() ? "на земле" : "в воздухе";
+        StringBuilder out = new StringBuilder();
+        out.append(String.format(Locale.ROOT, "Боря (%.1f, %.1f, %.1f) %s", b.getX(), b.getY(), b.getZ(), where));
+        out.append(" | ").append(routeBrief(b, move));
+        out.append(b.inJump() ? " | ПРЫЖОК" : " | не прыгает");
+        out.append(b.crouchNow() || b.isCrouching() ? " | ПРИСЕЛ" : " | стоит");
+        out.append(" | поза ").append(b.getPose());
+        out.append(" | смотрит ").append(String.format(Locale.ROOT, "%.0f/%.0f", b.getYRot(), b.getXRot()));
+        out.append(" | v ").append(String.format(Locale.ROOT, "%.2f", b.getDeltaMovement().horizontalDistance()));
+        return out.toString();
+    }
+
+    private static Move current(BoryaEntity b) {
+        Route route = b.getRoute();
+        int step = b.moveRoute();
+        if (route == null || route.isEmpty() || step < 0 || step >= route.size()) {
+            return null;
+        }
+        return route.move(step);
+    }
+
+    private static String routeBrief(BoryaEntity b, Move move) {
+        BlockPos goal = b.goalsMove();
+        Route route = b.getRoute();
+        StringBuilder out = new StringBuilder();
+        out.append("цель ").append(goal == null ? "нет" : goal.toShortString());
+        if (route == null || route.isEmpty()) {
+            out.append(" | маршрута нет");
+        } else {
+            out.append(" | маршрут ").append(route.size()).append(" ходов");
+            if (move != null) {
+                out.append(", шаг ").append(b.moveRoute() + 1).append('/').append(route.size())
+                    .append(' ').append(move.kind())
+                    .append(' ').append(move.from().toShortString()).append(" → ").append(move.to().toShortString());
+            }
+            if (route.reached()) out.append(" (дошёл)");
+            if (route.exhausted()) out.append(" (исчерпан)");
+        }
+        return out.toString();
+    }
+
+    private static List<String> lines(BoryaEntity b, ServerLevel level, boolean full) {
+        List<String> out = new ArrayList<>();
+        BlockPos feet = b.blockPosition();
+        BlockPos below = feet.below();
+        boolean riding = AeronauticsModule.riding(b);
+        boolean walking = AeronauticsModule.walking(b);
+        boolean shipFeet = SableTerrain.onShip(level, feet);
+        boolean shipBelow = SableTerrain.onShip(level, below);
+        Move move = current(b);
+        Route route = b.getRoute();
+        out.add(brief(b, level));
+        out.add("  корабль: " + (riding ? "сидит на сиденье" : walking ? "идёт к сиденью корабля" : "не на сиденье")
+            + " | Sable под ногами: " + (shipFeet ? "да" : "нет")
+            + " | под ногами Sable: " + (shipBelow ? "да" : "нет")
+            + " | Sable-мод: " + (SableTerrain.isAvailable() ? "есть" : "нет"));
+        out.add("  клетка: " + feet.toShortString() + " | скорость: " + String.format(Locale.ROOT, "%.3f, %.3f, %.3f", b.getDeltaMovement().x, b.getDeltaMovement().y, b.getDeltaMovement().z)
+            + " | на земле: " + (b.onGround() ? "да" : "нет")
+            + " | в воде: " + (b.isInWater() ? "да" : "нет")
+            + " | пассажир: " + (b.isPassenger() || b.getVehicle() != null ? "да" : "нет"));
+        out.add("  присел: " + (b.crouchNow() ? "да" : "нет") + " (isCrouching=" + b.isCrouching() + ")"
+            + " | прыжок/оторвался: " + (b.inJump() ? "да, тик " + b.tickAir() : "нет")
+            + " | поза: " + b.getPose() + " | noGravity: " + b.isNoGravity());
+        out.add("  взгляд: yaw " + String.format(Locale.ROOT, "%.1f", b.getYRot())
+            + ", pitch " + String.format(Locale.ROOT, "%.1f", b.getXRot())
+            + ", голова " + String.format(Locale.ROOT, "%.1f", b.getYHeadRot())
+            + " | куда смотрит: " + String.format(Locale.ROOT, "%.2f, %.2f, %.2f", b.getViewVector(1.0F).x, b.getViewVector(1.0F).y, b.getViewVector(1.0F).z));
+        out.add("  цель: " + (b.goalsMove() == null ? "нет" : b.goalsMove().toShortString())
+            + " | думает: " + (b.searchRoad() ? "да" : "нет")
+            + " | застрял тиков: " + b.stuckNow()
+            + " | убегает: " + (b.fleeing() ? "да" : "нет")
+            + " | бежит: " + (b.run() ? "да" : "нет")
+            + " | режим: " + b.mode());
+        if (route == null || route.isEmpty()) {
+            out.add("  маршрут: нет");
+        } else {
+            out.add("  маршрут: " + route.size() + " ходов, шаг " + (b.moveRoute() + 1)
+                + (route.reached() ? ", дошёл" : "") + (route.exhausted() ? ", исчерпан" : "")
+                + " | текущий: " + (move == null ? "нет" : move.kind() + " " + move.from().toShortString() + " → " + move.to().toShortString()));
+        }
+        out.add("  занятие: " + (b.ordered() ? "приказ человека" : b.tasks().now())
+            + " | приказ: " + (b.ordered() ? "да" : "нет")
+            + " | поездка: " + b.trip()
+            + " | копает: " + (b.diggingNow() == null ? "нет" : b.diggingNow().toShortString()));
+        if (shipBelow || shipFeet) {
+            BlockState s = Terrain.state(level, shipBelow ? below : feet);
+            out.add("  Sable-блок: " + s.getBlock().getName().getString()
+                + " | сырой блок мира: " + level.getBlockState(below).getBlock().getName().getString());
+        }
+        return out;
     }
 
     private static String tr(CommandSourceStack fromWhere, String russian) {
